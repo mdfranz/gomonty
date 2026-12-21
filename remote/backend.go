@@ -292,7 +292,8 @@ func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load, suspensions u
 		if restored := t.end.GetRestoredScriptName(); restored != "" {
 			name = restored
 		}
-		// A restored session keeps the budget it was dumped with.
+		// The worker reports the stricter of the dumped budget and the configured
+		// one (an unset one counting as the default), so take what it says.
 		if limit := t.end.GetMaxSuspensions(); load != nil && limit > 0 {
 			sess.maxSuspensions = limit
 		}
