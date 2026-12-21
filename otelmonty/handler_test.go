@@ -9,6 +9,7 @@ import (
 	monty "github.com/mdfranz/gomonty"
 	"github.com/mdfranz/gomonty/otelmonty"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
@@ -659,5 +660,67 @@ func TestHandlerRemoteFeedRunNestsUnderCallerSpanAndPropagatesContext(t *testing
 	}
 	if v := attrs["monty.worker.session_duration_ms"]; v.AsFloat64() != 5 {
 		t.Errorf("monty.worker.session_duration_ms = %v, want 5", v.Emit())
+	}
+}
+
+func TestCompileErrorTelemetry(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		record bool
+	}{
+		{name: "default"},
+		{name: "message enabled", record: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler, recorder := newTestHandler()
+			ctx, parent := handler.Tracer.Start(context.Background(), "tool")
+			defer parent.End()
+
+			opts := monty.CompileOptions{
+				ScriptName: "invalid.py",
+				Telemetry:  handler,
+				TelemetryOptions: monty.TelemetryOptions{
+					RecordErrorMessage: tc.record,
+					MaxAttributeBytes:  4,
+				},
+			}
+			if _, err := monty.NewContext(ctx, "1 + 1", opts); err != nil {
+				t.Fatalf("valid code: %v", err)
+			}
+			if spans := recorder.Ended(); len(spans) != 0 {
+				t.Fatalf("valid code emitted %d spans", len(spans))
+			}
+			_, err := monty.NewContext(ctx, "def (", opts)
+			var syntax *monty.SyntaxError
+			if !errors.As(err, &syntax) {
+				t.Fatalf("compile error = %v, want SyntaxError", err)
+			}
+			spans := recorder.Ended()
+			if len(spans) != 1 || spans[0].Name() != "monty.compile" {
+				t.Fatalf("expected one monty.compile span, got %v", spans)
+			}
+			span := spans[0]
+			if span.Parent().SpanID() != parent.SpanContext().SpanID() {
+				t.Fatal("compile span is missing its parent")
+			}
+			if status := span.Status(); status.Code != codes.Error || status.Description != "SyntaxError" {
+				t.Errorf("status = %+v, want Error with SyntaxError", status)
+			}
+			if got, _ := attrValue(span, "monty.exception_type"); got != "SyntaxError" {
+				t.Errorf("exception type = %q, want SyntaxError", got)
+			}
+			if got, _ := attrValue(span, "monty.script_name"); got != "invalid.py" {
+				t.Errorf("script name = %q, want invalid.py", got)
+			}
+			msg, recorded := attrValue(span, "monty.error_message")
+			truncated, hasTruncated := attrValue(span, "monty.error_message_truncated")
+			if tc.record {
+				if !recorded || len(msg) != 4 || truncated != "true" {
+					t.Errorf("expected capped message and truncation flag, got %q and %q", msg, truncated)
+				}
+			} else if recorded || hasTruncated {
+				t.Error("compile error message or truncation flag was recorded by default")
+			}
+		})
 	}
 }

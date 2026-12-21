@@ -275,3 +275,23 @@ func TestSlogHandlerTimingPrecision(t *testing.T) {
 		})
 	}
 }
+
+func TestSlogHandlerCompileError(t *testing.T) {
+	handler, buf := newTestSlogHandler(t)
+	_, err := monty.New("def (", monty.CompileOptions{
+		ScriptName: "invalid.py",
+		Telemetry:  handler,
+	})
+	if err == nil {
+		t.Fatal("invalid code compiled successfully")
+	}
+	out := buf.String()
+	for _, want := range []string{"monty compile failed", "script=invalid.py", "error_type=SyntaxError"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %s", want, out)
+		}
+	}
+	if strings.Contains(out, "error_message") {
+		t.Errorf("compile error message recorded by default: %s", out)
+	}
+}

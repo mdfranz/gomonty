@@ -95,8 +95,22 @@ type progressBase struct {
 
 // New compiles Monty code into a reusable runner.
 func New(code string, opts CompileOptions) (*Runner, error) {
+	return NewContext(context.Background(), code, opts)
+}
+
+// NewContext compiles Monty code into a reusable runner. ctx carries the
+// parent telemetry context for compilation.
+func NewContext(ctx context.Context, code string, opts CompileOptions) (*Runner, error) {
+	handler, _ := opts.Telemetry.(CompileErrorHandler)
+	var started time.Time
+	if handler != nil {
+		started = time.Now()
+	}
 	handle, err := backendOrDefault(opts.Backend).NewRunner(code, opts)
 	if err != nil {
+		if handler != nil {
+			recordCompileError(ctx, handler, started, opts, err)
+		}
 		return nil, err
 	}
 	return &Runner{
