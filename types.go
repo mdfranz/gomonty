@@ -423,6 +423,7 @@ type ResourceLimits struct {
 	// looping on host calls while MaxDuration is paused. The in-process FFI
 	// backend aborts execution with an uncatchable
 	// RuntimeError("suspension limit N exceeded") when the budget is exceeded.
+	// Use errors.Is(err, ErrSuspensionLimit) to identify this error.
 	//
 	// The count is cumulative for the session, not per run: a Repl keeps
 	// counting across successive feeds (and across Dump/Load of a suspended

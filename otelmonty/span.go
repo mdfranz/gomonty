@@ -1,6 +1,7 @@
 package otelmonty
 
 import (
+	"errors"
 	"time"
 
 	monty "github.com/mdfranz/gomonty"
@@ -26,6 +27,9 @@ func (s otelExecutionSpan) End(_ monty.Value, err error, timing monty.ExecutionT
 	s.span.SetAttributes(timingAttrs(timing)...)
 	s.span.SetAttributes(appendPayloadAttrs(nil, attrOutput, attrOutputTruncated, output)...)
 	if err != nil {
+		if errors.Is(err, monty.ErrSuspensionLimit) {
+			s.span.SetAttributes(attribute.String(attrResourceLimit, "suspensions"))
+		}
 		s.span.RecordError(err)
 		s.span.SetStatus(codes.Error, err.Error())
 	}

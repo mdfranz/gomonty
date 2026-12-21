@@ -2,6 +2,7 @@ package monty
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/mdfranz/gomonty/internal/ffi"
@@ -58,10 +59,18 @@ type SyntaxError struct {
 	baseError
 }
 
+// ErrSuspensionLimit matches a RuntimeError caused by exceeding MaxSuspensions.
+var ErrSuspensionLimit = errors.New("monty suspension limit exceeded")
+
 // RuntimeError is raised for runtime failures and exposes traceback frames.
 type RuntimeError struct {
 	baseError
 	Frames []Frame
+}
+
+// Is reports whether the interpreter exceeded the suspension limit.
+func (e *RuntimeError) Is(target error) bool {
+	return target == ErrSuspensionLimit && e != nil && e.summary.Kind == "suspension_limit"
 }
 
 // TypingError is raised for static type-check failures and can re-render the
