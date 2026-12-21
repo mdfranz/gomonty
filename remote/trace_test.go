@@ -26,8 +26,8 @@ func recordTraceParent(dst *[]recordedTrace, mu *sync.Mutex, kind string, req *m
 	mu.Lock()
 	defer mu.Unlock()
 	var tp *string
-	if req.TraceParent != nil {
-		v := *req.TraceParent
+	if req.Traceparent != nil {
+		v := *req.Traceparent
 		tp = &v
 	}
 	*dst = append(*dst, recordedTrace{kind: kind, traceParent: tp})
@@ -88,7 +88,7 @@ func TestTraceParentOmittedWithoutSpan(t *testing.T) {
 	}
 	for _, r := range got {
 		if r.traceParent != nil {
-			t.Errorf("%s trace_parent = %q, want nil without span in context", r.kind, *r.traceParent)
+			t.Errorf("%s traceparent = %q, want nil without span in context", r.kind, *r.traceParent)
 		}
 	}
 }
@@ -164,18 +164,18 @@ func TestTraceParentPropagatedFromSpanContext(t *testing.T) {
 		t.Fatalf("recorded %d requests, want 5: %+v", len(got), got)
 	}
 	if got[0].kind != "configure" || got[0].traceParent != nil {
-		t.Errorf("configure request = %+v, want nil trace_parent (NewRepl takes no ctx)", got[0])
+		t.Errorf("configure request = %+v, want nil traceparent (NewRepl takes no ctx)", got[0])
 	}
 	for _, r := range got[1:] {
 		if r.traceParent == nil {
-			t.Fatalf("%s trace_parent is nil, want %q", r.kind, wantTP)
+			t.Fatalf("%s traceparent is nil, want %q", r.kind, wantTP)
 		}
 		if *r.traceParent != wantTP {
-			t.Errorf("%s trace_parent = %q, want %q", r.kind, *r.traceParent, wantTP)
+			t.Errorf("%s traceparent = %q, want %q", r.kind, *r.traceParent, wantTP)
 		}
 		parts := strings.Split(*r.traceParent, "-")
 		if len(parts) != 4 || parts[0] != "00" || len(parts[1]) != 32 || len(parts[2]) != 16 || len(parts[3]) != 2 {
-			t.Errorf("%s trace_parent = %q, invalid W3C format", r.kind, *r.traceParent)
+			t.Errorf("%s traceparent = %q, invalid W3C format", r.kind, *r.traceParent)
 		}
 	}
 

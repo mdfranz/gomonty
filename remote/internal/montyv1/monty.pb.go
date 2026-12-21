@@ -116,6 +116,120 @@ func (TypeOrigin) EnumDescriptor() ([]byte, []int) {
 	return file_monty_v1_monty_proto_rawDescGZIP(), []int{0}
 }
 
+// How a class's instances compare with `==` in the sandbox. A host cannot run
+// sandbox code, so only rules it can replay exactly carry detail. A value this
+// peer does not know reads as CUSTOM.
+type ClassEq int32
+
+const (
+	// No `__eq__`: equal only to the same object.
+	ClassEq_CLASS_EQ_IDENTITY ClassEq = 0
+	// A `@dataclass`-generated `__eq__`: equal to an instance of the same class
+	// whose `eq_fields` are all `==`.
+	ClassEq_CLASS_EQ_FIELDS ClassEq = 1
+	// A user-defined `__eq__`.
+	ClassEq_CLASS_EQ_CUSTOM ClassEq = 2
+)
+
+// Enum value maps for ClassEq.
+var (
+	ClassEq_name = map[int32]string{
+		0: "CLASS_EQ_IDENTITY",
+		1: "CLASS_EQ_FIELDS",
+		2: "CLASS_EQ_CUSTOM",
+	}
+	ClassEq_value = map[string]int32{
+		"CLASS_EQ_IDENTITY": 0,
+		"CLASS_EQ_FIELDS":   1,
+		"CLASS_EQ_CUSTOM":   2,
+	}
+)
+
+func (x ClassEq) Enum() *ClassEq {
+	p := new(ClassEq)
+	*p = x
+	return p
+}
+
+func (x ClassEq) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ClassEq) Descriptor() protoreflect.EnumDescriptor {
+	return file_monty_v1_monty_proto_enumTypes[1].Descriptor()
+}
+
+func (ClassEq) Type() protoreflect.EnumType {
+	return &file_monty_v1_monty_proto_enumTypes[1]
+}
+
+func (x ClassEq) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ClassEq.Descriptor instead.
+func (ClassEq) EnumDescriptor() ([]byte, []int) {
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{1}
+}
+
+// How a class's instances hash in the sandbox. A value this peer does not
+// know reads as CUSTOM.
+type ClassHash int32
+
+const (
+	// No `__hash__` and no `__eq__`: hashed by identity.
+	ClassHash_CLASS_HASH_IDENTITY ClassHash = 0
+	// A `@dataclass`-generated `__hash__` over `hash_fields`.
+	ClassHash_CLASS_HASH_FIELDS ClassHash = 1
+	// `__hash__ = None`, explicit or implied by defining `__eq__`.
+	ClassHash_CLASS_HASH_UNHASHABLE ClassHash = 2
+	// A user-defined `__hash__`.
+	ClassHash_CLASS_HASH_CUSTOM ClassHash = 3
+)
+
+// Enum value maps for ClassHash.
+var (
+	ClassHash_name = map[int32]string{
+		0: "CLASS_HASH_IDENTITY",
+		1: "CLASS_HASH_FIELDS",
+		2: "CLASS_HASH_UNHASHABLE",
+		3: "CLASS_HASH_CUSTOM",
+	}
+	ClassHash_value = map[string]int32{
+		"CLASS_HASH_IDENTITY":   0,
+		"CLASS_HASH_FIELDS":     1,
+		"CLASS_HASH_UNHASHABLE": 2,
+		"CLASS_HASH_CUSTOM":     3,
+	}
+)
+
+func (x ClassHash) Enum() *ClassHash {
+	p := new(ClassHash)
+	*p = x
+	return p
+}
+
+func (x ClassHash) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ClassHash) Descriptor() protoreflect.EnumDescriptor {
+	return file_monty_v1_monty_proto_enumTypes[2].Descriptor()
+}
+
+func (ClassHash) Type() protoreflect.EnumType {
+	return &file_monty_v1_monty_proto_enumTypes[2]
+}
+
+func (x ClassHash) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ClassHash.Descriptor instead.
+func (ClassHash) EnumDescriptor() ([]byte, []int) {
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{2}
+}
+
 // One clock for VM budgets and subprocess supervision. Wall time is the default.
 type ExecutionClock int32
 
@@ -147,11 +261,11 @@ func (x ExecutionClock) String() string {
 }
 
 func (ExecutionClock) Descriptor() protoreflect.EnumDescriptor {
-	return file_monty_v1_monty_proto_enumTypes[1].Descriptor()
+	return file_monty_v1_monty_proto_enumTypes[3].Descriptor()
 }
 
 func (ExecutionClock) Type() protoreflect.EnumType {
-	return &file_monty_v1_monty_proto_enumTypes[1]
+	return &file_monty_v1_monty_proto_enumTypes[3]
 }
 
 func (x ExecutionClock) Number() protoreflect.EnumNumber {
@@ -160,7 +274,7 @@ func (x ExecutionClock) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExecutionClock.Descriptor instead.
 func (ExecutionClock) EnumDescriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{1}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{3}
 }
 
 // How a serving relay treats the session's state; workers ignore it.
@@ -200,11 +314,11 @@ func (x Persistence) String() string {
 }
 
 func (Persistence) Descriptor() protoreflect.EnumDescriptor {
-	return file_monty_v1_monty_proto_enumTypes[2].Descriptor()
+	return file_monty_v1_monty_proto_enumTypes[4].Descriptor()
 }
 
 func (Persistence) Type() protoreflect.EnumType {
-	return &file_monty_v1_monty_proto_enumTypes[2]
+	return &file_monty_v1_monty_proto_enumTypes[4]
 }
 
 func (x Persistence) Number() protoreflect.EnumNumber {
@@ -213,7 +327,7 @@ func (x Persistence) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Persistence.Descriptor instead.
 func (Persistence) EnumDescriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{2}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{4}
 }
 
 // Rendering of the typing diagnostics a `TypingError` carries; mirrors ty's
@@ -273,11 +387,11 @@ func (x TypeCheckFormat) String() string {
 }
 
 func (TypeCheckFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_monty_v1_monty_proto_enumTypes[3].Descriptor()
+	return file_monty_v1_monty_proto_enumTypes[5].Descriptor()
 }
 
 func (TypeCheckFormat) Type() protoreflect.EnumType {
-	return &file_monty_v1_monty_proto_enumTypes[3]
+	return &file_monty_v1_monty_proto_enumTypes[5]
 }
 
 func (x TypeCheckFormat) Number() protoreflect.EnumNumber {
@@ -286,7 +400,7 @@ func (x TypeCheckFormat) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TypeCheckFormat.Descriptor instead.
 func (TypeCheckFormat) EnumDescriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{3}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{5}
 }
 
 type PrintStream int32
@@ -322,11 +436,11 @@ func (x PrintStream) String() string {
 }
 
 func (PrintStream) Descriptor() protoreflect.EnumDescriptor {
-	return file_monty_v1_monty_proto_enumTypes[4].Descriptor()
+	return file_monty_v1_monty_proto_enumTypes[6].Descriptor()
 }
 
 func (PrintStream) Type() protoreflect.EnumType {
-	return &file_monty_v1_monty_proto_enumTypes[4]
+	return &file_monty_v1_monty_proto_enumTypes[6]
 }
 
 func (x PrintStream) Number() protoreflect.EnumNumber {
@@ -335,7 +449,7 @@ func (x PrintStream) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PrintStream.Descriptor instead.
 func (PrintStream) EnumDescriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{4}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{6}
 }
 
 // Empty placeholder for valueless oneof arms. Defined locally (rather than
@@ -1924,7 +2038,17 @@ type Type struct {
 	// sandbox keeps one type object per class id: a non-empty set replaces its
 	// attrs, an empty set leaves them unchanged. The worker never sends attrs
 	// for a sandbox class.
-	Attrs         *NodePairs `protobuf:"bytes,5,opt,name=attrs,proto3" json:"attrs,omitempty"`
+	Attrs *NodePairs `protobuf:"bytes,5,opt,name=attrs,proto3" json:"attrs,omitempty"`
+	// How the sandbox compares instances with `==`, so a host proxy can follow
+	// it. Only the worker sets it, for sandbox classes; the zero value (and an
+	// older worker's absent field) means identity.
+	Eq ClassEq `protobuf:"varint,6,opt,name=eq,proto3,enum=monty.v1.ClassEq" json:"eq,omitempty"`
+	// The fields a CLASS_EQ_FIELDS rule compares, in order; empty otherwise.
+	EqFields []string `protobuf:"bytes,7,rep,name=eq_fields,json=eqFields,proto3" json:"eq_fields,omitempty"`
+	// How the sandbox hashes instances; zero means identity, as for `eq`.
+	Hash ClassHash `protobuf:"varint,8,opt,name=hash,proto3,enum=monty.v1.ClassHash" json:"hash,omitempty"`
+	// The fields a CLASS_HASH_FIELDS rule hashes, in order; empty otherwise.
+	HashFields    []string `protobuf:"bytes,9,rep,name=hash_fields,json=hashFields,proto3" json:"hash_fields,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1990,6 +2114,34 @@ func (x *Type) GetIsDataclass() bool {
 func (x *Type) GetAttrs() *NodePairs {
 	if x != nil {
 		return x.Attrs
+	}
+	return nil
+}
+
+func (x *Type) GetEq() ClassEq {
+	if x != nil {
+		return x.Eq
+	}
+	return ClassEq_CLASS_EQ_IDENTITY
+}
+
+func (x *Type) GetEqFields() []string {
+	if x != nil {
+		return x.EqFields
+	}
+	return nil
+}
+
+func (x *Type) GetHash() ClassHash {
+	if x != nil {
+		return x.Hash
+	}
+	return ClassHash_CLASS_HASH_IDENTITY
+}
+
+func (x *Type) GetHashFields() []string {
+	if x != nil {
+		return x.HashFields
 	}
 	return nil
 }
@@ -3683,8 +3835,8 @@ type ExtFunctionResult_NotHandled struct {
 }
 
 type ExtFunctionResult_ModuleFile struct {
-	// The module's `.py` file, answering an `import` call with a non-empty
-	// `search_path`; the worker runs it as the module.
+	// Answers an Import or ImportStubs.file with a non-empty search_path.
+	// Import runs a `.py` file; ImportStubs.file reads `.pyi` or `.py` without running it.
 	ModuleFile *ModuleFile `protobuf:"bytes,6,opt,name=module_file,json=moduleFile,proto3,oneof"`
 }
 
@@ -3700,7 +3852,7 @@ func (*ExtFunctionResult_NotHandled) isExtFunctionResult_Kind() {}
 
 func (*ExtFunctionResult_ModuleFile) isExtFunctionResult_Kind() {}
 
-// A module's file found on an `import` call's search path.
+// A module's file found on a virtual search path.
 type ModuleFile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The virtual path it was read from.
@@ -3887,7 +4039,7 @@ type ClientRequest struct {
 	// its own telemetry can attach its spans to the trace the request came
 	// from. Purely additive context: the worker's execution of the request must
 	// not depend on it, and it is absent whenever the client is not tracing.
-	TraceParent   *string `protobuf:"bytes,20,opt,name=trace_parent,json=traceParent,proto3,oneof" json:"trace_parent,omitempty"`
+	Traceparent   *string `protobuf:"bytes,20,opt,name=traceparent,proto3,oneof" json:"traceparent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4037,9 +4189,9 @@ func (x *ClientRequest) GetPong() *Pong {
 	return nil
 }
 
-func (x *ClientRequest) GetTraceParent() string {
-	if x != nil && x.TraceParent != nil {
-		return *x.TraceParent
+func (x *ClientRequest) GetTraceparent() string {
+	if x != nil && x.Traceparent != nil {
+		return *x.Traceparent
 	}
 	return ""
 }
@@ -4404,8 +4556,10 @@ type Feed struct {
 	// (see `Configure.accepts_streamed_calls`, which must also be set). False makes them
 	// suspend like any call, for a client that answers every call itself.
 	StreamAsyncCalls bool `protobuf:"varint,7,opt,name=stream_async_calls,json=streamAsyncCalls,proto3" json:"stream_async_calls,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Allow the file-search form of ImportStubs before type checking this feed.
+	ResolveTypeCheckImports bool `protobuf:"varint,8,opt,name=resolve_type_check_imports,json=resolveTypeCheckImports,proto3" json:"resolve_type_check_imports,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *Feed) Reset() {
@@ -4483,6 +4637,13 @@ func (x *Feed) GetAsyncFunctions() []string {
 func (x *Feed) GetStreamAsyncCalls() bool {
 	if x != nil {
 		return x.StreamAsyncCalls
+	}
+	return false
+}
+
+func (x *Feed) GetResolveTypeCheckImports() bool {
+	if x != nil {
+		return x.ResolveTypeCheckImports
 	}
 	return false
 }
@@ -5061,8 +5222,14 @@ type WorkerEvent struct {
 	// Configure acknowledgment, on the reply to `Configure` (its `first` request's
 	// reply, when it carries one). Local CPU-mode clients require this.
 	ExecutionClock *ExecutionClock `protobuf:"varint,30,opt,name=execution_clock,json=executionClock,proto3,enum=monty.v1.ExecutionClock,oneof" json:"execution_clock,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// W3C `traceparent` of the sender's span for this suspension, set by a
+	// server that exports its own telemetry on `FunctionCall`, `OsCall`,
+	// `NameLookup` and `ResolveFutures`, so the host's work answering it joins
+	// that span. Purely additive context: handling of the event must not depend
+	// on it, a malformed value is ignored, and a worker never sets it.
+	Traceparent   *string `protobuf:"bytes,31,opt,name=traceparent,proto3,oneof" json:"traceparent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkerEvent) Reset() {
@@ -5307,6 +5474,13 @@ func (x *WorkerEvent) GetExecutionClock() ExecutionClock {
 	return ExecutionClock_WALL
 }
 
+func (x *WorkerEvent) GetTraceparent() string {
+	if x != nil && x.Traceparent != nil {
+		return *x.Traceparent
+	}
+	return ""
+}
+
 type isWorkerEvent_Kind interface {
 	isWorkerEvent_Kind()
 }
@@ -5526,7 +5700,11 @@ type FunctionCall struct {
 	Values *Arena `protobuf:"bytes,7,opt,name=values,proto3" json:"values,omitempty"`
 	// Where the call expression is in the source. Absent from a worker that
 	// predates the field; the client then reports an empty range at offset 0.
-	Position      *SourceRange `protobuf:"bytes,8,opt,name=position,proto3" json:"position,omitempty"`
+	Position *SourceRange `protobuf:"bytes,8,opt,name=position,proto3" json:"position,omitempty"`
+	// As `WorkerEvent.traceparent`, for one call in a `StreamedCalls` event,
+	// which carries several. Unset on a suspending `FunctionCall`, whose event
+	// names the span.
+	Traceparent   *string `protobuf:"bytes,9,opt,name=traceparent,proto3,oneof" json:"traceparent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5615,6 +5793,13 @@ func (x *FunctionCall) GetPosition() *SourceRange {
 		return x.Position
 	}
 	return nil
+}
+
+func (x *FunctionCall) GetTraceparent() string {
+	if x != nil && x.Traceparent != nil {
+		return *x.Traceparent
+	}
+	return ""
 }
 
 // Mid-turn, like `Print`: calls to async host functions (`Function.is_async`)
@@ -5724,6 +5909,7 @@ type OsCall struct {
 	//	*OsCall_Scan_
 	//	*OsCall_GetTypeHints_
 	//	*OsCall_CreateExclusive_
+	//	*OsCall_WriteBytesAt_
 	Call isOsCall_Call `protobuf_oneof:"call"`
 	// The arena any value-typed argument (`Getenv.default`) indexes.
 	Values *Arena `protobuf:"bytes,50,opt,name=values,proto3" json:"values,omitempty"`
@@ -6087,6 +6273,15 @@ func (x *OsCall) GetCreateExclusive() *OsCall_CreateExclusive {
 	return nil
 }
 
+func (x *OsCall) GetWriteBytesAt() *OsCall_WriteBytesAt {
+	if x != nil {
+		if x, ok := x.Call.(*OsCall_WriteBytesAt_); ok {
+			return x.WriteBytesAt
+		}
+	}
+	return nil
+}
+
 func (x *OsCall) GetValues() *Arena {
 	if x != nil {
 		return x.Values
@@ -6266,6 +6461,11 @@ type OsCall_CreateExclusive_ struct {
 	CreateExclusive *OsCall_CreateExclusive `protobuf:"bytes,35,opt,name=create_exclusive,json=createExclusive,proto3,oneof"`
 }
 
+type OsCall_WriteBytesAt_ struct {
+	// Overwrite a range in an existing regular file, without truncation.
+	WriteBytesAt *OsCall_WriteBytesAt `protobuf:"bytes,36,opt,name=write_bytes_at,json=writeBytesAt,proto3,oneof"`
+}
+
 func (*OsCall_Exists) isOsCall_Call() {}
 
 func (*OsCall_IsFile) isOsCall_Call() {}
@@ -6333,6 +6533,8 @@ func (*OsCall_Scan_) isOsCall_Call() {}
 func (*OsCall_GetTypeHints_) isOsCall_Call() {}
 
 func (*OsCall_CreateExclusive_) isOsCall_Call() {}
+
+func (*OsCall_WriteBytesAt_) isOsCall_Call() {}
 
 // Suspension: the sandbox read an undefined name — typically probing whether
 // the client provides an external function — or, when `object_id` is set, a
@@ -7027,6 +7229,66 @@ func (x *OsCall_BytesWrite) GetData() []byte {
 	return nil
 }
 
+type OsCall_WriteBytesAt struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Offset        uint64                 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Data          []byte                 `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OsCall_WriteBytesAt) Reset() {
+	*x = OsCall_WriteBytesAt{}
+	mi := &file_monty_v1_monty_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OsCall_WriteBytesAt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OsCall_WriteBytesAt) ProtoMessage() {}
+
+func (x *OsCall_WriteBytesAt) ProtoReflect() protoreflect.Message {
+	mi := &file_monty_v1_monty_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OsCall_WriteBytesAt.ProtoReflect.Descriptor instead.
+func (*OsCall_WriteBytesAt) Descriptor() ([]byte, []int) {
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 2}
+}
+
+func (x *OsCall_WriteBytesAt) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *OsCall_WriteBytesAt) GetOffset() uint64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *OsCall_WriteBytesAt) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 type OsCall_Open struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
@@ -7038,7 +7300,7 @@ type OsCall_Open struct {
 
 func (x *OsCall_Open) Reset() {
 	*x = OsCall_Open{}
-	mi := &file_monty_v1_monty_proto_msgTypes[71]
+	mi := &file_monty_v1_monty_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7050,7 +7312,7 @@ func (x *OsCall_Open) String() string {
 func (*OsCall_Open) ProtoMessage() {}
 
 func (x *OsCall_Open) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[71]
+	mi := &file_monty_v1_monty_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7063,7 +7325,7 @@ func (x *OsCall_Open) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Open.ProtoReflect.Descriptor instead.
 func (*OsCall_Open) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 2}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 3}
 }
 
 func (x *OsCall_Open) GetPath() string {
@@ -7093,7 +7355,7 @@ type OsCall_CreateExclusive struct {
 
 func (x *OsCall_CreateExclusive) Reset() {
 	*x = OsCall_CreateExclusive{}
-	mi := &file_monty_v1_monty_proto_msgTypes[72]
+	mi := &file_monty_v1_monty_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7105,7 +7367,7 @@ func (x *OsCall_CreateExclusive) String() string {
 func (*OsCall_CreateExclusive) ProtoMessage() {}
 
 func (x *OsCall_CreateExclusive) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[72]
+	mi := &file_monty_v1_monty_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7118,7 +7380,7 @@ func (x *OsCall_CreateExclusive) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_CreateExclusive.ProtoReflect.Descriptor instead.
 func (*OsCall_CreateExclusive) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 3}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 4}
 }
 
 func (x *OsCall_CreateExclusive) GetPath() string {
@@ -7153,7 +7415,7 @@ type OsCall_Mkdir struct {
 
 func (x *OsCall_Mkdir) Reset() {
 	*x = OsCall_Mkdir{}
-	mi := &file_monty_v1_monty_proto_msgTypes[73]
+	mi := &file_monty_v1_monty_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7165,7 +7427,7 @@ func (x *OsCall_Mkdir) String() string {
 func (*OsCall_Mkdir) ProtoMessage() {}
 
 func (x *OsCall_Mkdir) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[73]
+	mi := &file_monty_v1_monty_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7178,7 +7440,7 @@ func (x *OsCall_Mkdir) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Mkdir.ProtoReflect.Descriptor instead.
 func (*OsCall_Mkdir) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 4}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 5}
 }
 
 func (x *OsCall_Mkdir) GetPath() string {
@@ -7212,7 +7474,7 @@ type OsCall_Rename struct {
 
 func (x *OsCall_Rename) Reset() {
 	*x = OsCall_Rename{}
-	mi := &file_monty_v1_monty_proto_msgTypes[74]
+	mi := &file_monty_v1_monty_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7224,7 +7486,7 @@ func (x *OsCall_Rename) String() string {
 func (*OsCall_Rename) ProtoMessage() {}
 
 func (x *OsCall_Rename) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[74]
+	mi := &file_monty_v1_monty_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7237,7 +7499,7 @@ func (x *OsCall_Rename) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Rename.ProtoReflect.Descriptor instead.
 func (*OsCall_Rename) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 5}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 6}
 }
 
 func (x *OsCall_Rename) GetSrc() string {
@@ -7266,7 +7528,7 @@ type OsCall_Getenv struct {
 
 func (x *OsCall_Getenv) Reset() {
 	*x = OsCall_Getenv{}
-	mi := &file_monty_v1_monty_proto_msgTypes[75]
+	mi := &file_monty_v1_monty_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7278,7 +7540,7 @@ func (x *OsCall_Getenv) String() string {
 func (*OsCall_Getenv) ProtoMessage() {}
 
 func (x *OsCall_Getenv) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[75]
+	mi := &file_monty_v1_monty_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7291,7 +7553,7 @@ func (x *OsCall_Getenv) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Getenv.ProtoReflect.Descriptor instead.
 func (*OsCall_Getenv) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 6}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 7}
 }
 
 func (x *OsCall_Getenv) GetKey() string {
@@ -7320,7 +7582,7 @@ type OsCall_TimeCall struct {
 
 func (x *OsCall_TimeCall) Reset() {
 	*x = OsCall_TimeCall{}
-	mi := &file_monty_v1_monty_proto_msgTypes[76]
+	mi := &file_monty_v1_monty_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7332,7 +7594,7 @@ func (x *OsCall_TimeCall) String() string {
 func (*OsCall_TimeCall) ProtoMessage() {}
 
 func (x *OsCall_TimeCall) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[76]
+	mi := &file_monty_v1_monty_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7345,7 +7607,7 @@ func (x *OsCall_TimeCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_TimeCall.ProtoReflect.Descriptor instead.
 func (*OsCall_TimeCall) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 7}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 8}
 }
 
 func (x *OsCall_TimeCall) GetCaller() string {
@@ -7368,7 +7630,7 @@ type OsCall_DateTimeNow struct {
 
 func (x *OsCall_DateTimeNow) Reset() {
 	*x = OsCall_DateTimeNow{}
-	mi := &file_monty_v1_monty_proto_msgTypes[77]
+	mi := &file_monty_v1_monty_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7380,7 +7642,7 @@ func (x *OsCall_DateTimeNow) String() string {
 func (*OsCall_DateTimeNow) ProtoMessage() {}
 
 func (x *OsCall_DateTimeNow) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[77]
+	mi := &file_monty_v1_monty_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7393,7 +7655,7 @@ func (x *OsCall_DateTimeNow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_DateTimeNow.ProtoReflect.Descriptor instead.
 func (*OsCall_DateTimeNow) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 8}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 9}
 }
 
 func (x *OsCall_DateTimeNow) GetTz() *TimeZone {
@@ -7414,7 +7676,7 @@ type OsCall_Urandom struct {
 
 func (x *OsCall_Urandom) Reset() {
 	*x = OsCall_Urandom{}
-	mi := &file_monty_v1_monty_proto_msgTypes[78]
+	mi := &file_monty_v1_monty_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7426,7 +7688,7 @@ func (x *OsCall_Urandom) String() string {
 func (*OsCall_Urandom) ProtoMessage() {}
 
 func (x *OsCall_Urandom) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[78]
+	mi := &file_monty_v1_monty_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7439,7 +7701,7 @@ func (x *OsCall_Urandom) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Urandom.ProtoReflect.Descriptor instead.
 func (*OsCall_Urandom) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 9}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 10}
 }
 
 func (x *OsCall_Urandom) GetSize() uint64 {
@@ -7463,7 +7725,7 @@ type OsCall_Sleep struct {
 
 func (x *OsCall_Sleep) Reset() {
 	*x = OsCall_Sleep{}
-	mi := &file_monty_v1_monty_proto_msgTypes[79]
+	mi := &file_monty_v1_monty_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7475,7 +7737,7 @@ func (x *OsCall_Sleep) String() string {
 func (*OsCall_Sleep) ProtoMessage() {}
 
 func (x *OsCall_Sleep) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[79]
+	mi := &file_monty_v1_monty_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7488,7 +7750,7 @@ func (x *OsCall_Sleep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Sleep.ProtoReflect.Descriptor instead.
 func (*OsCall_Sleep) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 10}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 11}
 }
 
 func (x *OsCall_Sleep) GetSeconds() float64 {
@@ -7514,7 +7776,7 @@ type OsCall_AsyncSleep struct {
 
 func (x *OsCall_AsyncSleep) Reset() {
 	*x = OsCall_AsyncSleep{}
-	mi := &file_monty_v1_monty_proto_msgTypes[80]
+	mi := &file_monty_v1_monty_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7526,7 +7788,7 @@ func (x *OsCall_AsyncSleep) String() string {
 func (*OsCall_AsyncSleep) ProtoMessage() {}
 
 func (x *OsCall_AsyncSleep) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[80]
+	mi := &file_monty_v1_monty_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7539,7 +7801,7 @@ func (x *OsCall_AsyncSleep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_AsyncSleep.ProtoReflect.Descriptor instead.
 func (*OsCall_AsyncSleep) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 11}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 12}
 }
 
 func (x *OsCall_AsyncSleep) GetDelay() float64 {
@@ -7568,7 +7830,7 @@ type OsCall_Scan struct {
 
 func (x *OsCall_Scan) Reset() {
 	*x = OsCall_Scan{}
-	mi := &file_monty_v1_monty_proto_msgTypes[81]
+	mi := &file_monty_v1_monty_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7580,7 +7842,7 @@ func (x *OsCall_Scan) String() string {
 func (*OsCall_Scan) ProtoMessage() {}
 
 func (x *OsCall_Scan) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[81]
+	mi := &file_monty_v1_monty_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7593,7 +7855,7 @@ func (x *OsCall_Scan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Scan.ProtoReflect.Descriptor instead.
 func (*OsCall_Scan) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 12}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 13}
 }
 
 func (x *OsCall_Scan) GetPath() string {
@@ -7651,7 +7913,7 @@ type OsCall_Import struct {
 
 func (x *OsCall_Import) Reset() {
 	*x = OsCall_Import{}
-	mi := &file_monty_v1_monty_proto_msgTypes[82]
+	mi := &file_monty_v1_monty_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7663,7 +7925,7 @@ func (x *OsCall_Import) String() string {
 func (*OsCall_Import) ProtoMessage() {}
 
 func (x *OsCall_Import) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[82]
+	mi := &file_monty_v1_monty_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7676,7 +7938,7 @@ func (x *OsCall_Import) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_Import.ProtoReflect.Descriptor instead.
 func (*OsCall_Import) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 13}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 14}
 }
 
 func (x *OsCall_Import) GetModule() string {
@@ -7693,17 +7955,21 @@ func (x *OsCall_Import) GetSearchPath() []string {
 	return nil
 }
 
-// The argument of `OsCall.import_stubs`, in source order.
+// Ask for host module declarations or search for one module's typing file.
 type OsCall_ImportStubs struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Modules       []string               `protobuf:"bytes,1,rep,name=modules,proto3" json:"modules,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Host module names, in source order. Empty when searching for a file.
+	Modules []string `protobuf:"bytes,1,rep,name=modules,proto3" json:"modules,omitempty"`
+	// The same virtual search path as Import, but prefer .pyi to .py.
+	// Only sent to clients that set Feed.resolve_type_check_imports.
+	File          *OsCall_Import `protobuf:"bytes,2,opt,name=file,proto3" json:"file,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OsCall_ImportStubs) Reset() {
 	*x = OsCall_ImportStubs{}
-	mi := &file_monty_v1_monty_proto_msgTypes[83]
+	mi := &file_monty_v1_monty_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7715,7 +7981,7 @@ func (x *OsCall_ImportStubs) String() string {
 func (*OsCall_ImportStubs) ProtoMessage() {}
 
 func (x *OsCall_ImportStubs) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[83]
+	mi := &file_monty_v1_monty_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7728,12 +7994,19 @@ func (x *OsCall_ImportStubs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_ImportStubs.ProtoReflect.Descriptor instead.
 func (*OsCall_ImportStubs) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 14}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 15}
 }
 
 func (x *OsCall_ImportStubs) GetModules() []string {
 	if x != nil {
 		return x.Modules
+	}
+	return nil
+}
+
+func (x *OsCall_ImportStubs) GetFile() *OsCall_Import {
+	if x != nil {
+		return x.File
 	}
 	return nil
 }
@@ -7752,7 +8025,7 @@ type OsCall_GetTypeHints struct {
 
 func (x *OsCall_GetTypeHints) Reset() {
 	*x = OsCall_GetTypeHints{}
-	mi := &file_monty_v1_monty_proto_msgTypes[84]
+	mi := &file_monty_v1_monty_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7764,7 +8037,7 @@ func (x *OsCall_GetTypeHints) String() string {
 func (*OsCall_GetTypeHints) ProtoMessage() {}
 
 func (x *OsCall_GetTypeHints) ProtoReflect() protoreflect.Message {
-	mi := &file_monty_v1_monty_proto_msgTypes[84]
+	mi := &file_monty_v1_monty_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7777,7 +8050,7 @@ func (x *OsCall_GetTypeHints) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OsCall_GetTypeHints.ProtoReflect.Descriptor instead.
 func (*OsCall_GetTypeHints) Descriptor() ([]byte, []int) {
-	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 15}
+	return file_monty_v1_monty_proto_rawDescGZIP(), []int{56, 16}
 }
 
 func (x *OsCall_GetTypeHints) GetTarget() isOsCall_GetTypeHints_Target {
@@ -7937,13 +8210,18 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x04mode\x18\x02 \x01(\tR\x04mode\x12\x1a\n" +
 	"\bposition\x18\x03 \x01(\x04R\bposition\"\x1a\n" +
 	"\x04Uuid\x12\x12\n" +
-	"\x04data\x18\x01 \x01(\fR\x04data\"\xb6\x01\n" +
+	"\x04data\x18\x01 \x01(\fR\x04data\"\xc0\x02\n" +
 	"\x04Type\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1e\n" +
 	"\x02id\x18\x02 \x01(\v2\x0e.monty.v1.UuidR\x02id\x12,\n" +
 	"\x06origin\x18\x03 \x01(\x0e2\x14.monty.v1.TypeOriginR\x06origin\x12!\n" +
 	"\fis_dataclass\x18\x04 \x01(\bR\visDataclass\x12)\n" +
-	"\x05attrs\x18\x05 \x01(\v2\x13.monty.v1.NodePairsR\x05attrs\"\x8e\x01\n" +
+	"\x05attrs\x18\x05 \x01(\v2\x13.monty.v1.NodePairsR\x05attrs\x12!\n" +
+	"\x02eq\x18\x06 \x01(\x0e2\x11.monty.v1.ClassEqR\x02eq\x12\x1b\n" +
+	"\teq_fields\x18\a \x03(\tR\beqFields\x12'\n" +
+	"\x04hash\x18\b \x01(\x0e2\x13.monty.v1.ClassHashR\x04hash\x12\x1f\n" +
+	"\vhash_fields\x18\t \x03(\tR\n" +
+	"hashFields\"\x8e\x01\n" +
 	"\x11ClassInstanceNode\x12\x1d\n" +
 	"\n" +
 	"class_type\x18\x01 \x01(\rR\tclassType\x12/\n" +
@@ -8083,7 +8361,7 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x06result\x18\x02 \x01(\v2\x1b.monty.v1.ExtFunctionResultR\x06result\"4\n" +
 	"\bNamedRef\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value\"\xc9\x05\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value\"\xc7\x05\n" +
 	"\rClientRequest\x123\n" +
 	"\tconfigure\x18\x01 \x01(\v2\x13.monty.v1.ConfigureH\x00R\tconfigure\x12R\n" +
 	"\x14install_dependencies\x18\x02 \x01(\v2\x1d.monty.v1.InstallDependenciesH\x00R\x13installDependencies\x12$\n" +
@@ -8099,10 +8377,10 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	" \x01(\v2\x12.monty.v1.ShutdownH\x00R\bshutdown\x124\n" +
 	"\n" +
 	"abort_feed\x18\v \x01(\v2\x13.monty.v1.AbortFeedH\x00R\tabortFeed\x12$\n" +
-	"\x04pong\x18\f \x01(\v2\x0e.monty.v1.PongH\x00R\x04pong\x12&\n" +
-	"\ftrace_parent\x18\x14 \x01(\tH\x01R\vtraceParent\x88\x01\x01B\x06\n" +
-	"\x04kindB\x0f\n" +
-	"\r_trace_parent\"\xcb\a\n" +
+	"\x04pong\x18\f \x01(\v2\x0e.monty.v1.PongH\x00R\x04pong\x12%\n" +
+	"\vtraceparent\x18\x14 \x01(\tH\x01R\vtraceparent\x88\x01\x01B\x06\n" +
+	"\x04kindB\x0e\n" +
+	"\f_traceparent\"\xcb\a\n" +
 	"\tConfigure\x12\x1f\n" +
 	"\vscript_name\x18\x01 \x01(\tR\n" +
 	"scriptName\x120\n" +
@@ -8132,7 +8410,7 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"_os_policyB\n" +
 	"\n" +
 	"\b_profileB\x12\n" +
-	"\x10_execution_clock\"\x80\x02\n" +
+	"\x10_execution_clock\"\xbd\x02\n" +
 	"\x04Feed\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12*\n" +
 	"\x06inputs\x18\x02 \x03(\v2\x12.monty.v1.NamedRefR\x06inputs\x12'\n" +
@@ -8140,7 +8418,8 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x0fskip_type_check\x18\x04 \x01(\bR\rskipTypeCheck\x12\x10\n" +
 	"\x03cwd\x18\x05 \x01(\tR\x03cwd\x12'\n" +
 	"\x0fasync_functions\x18\x06 \x03(\tR\x0easyncFunctions\x12,\n" +
-	"\x12stream_async_calls\x18\a \x01(\bR\x10streamAsyncCalls\"D\n" +
+	"\x12stream_async_calls\x18\a \x01(\bR\x10streamAsyncCalls\x12;\n" +
+	"\x1aresolve_type_check_imports\x18\b \x01(\bR\x17resolveTypeCheckImports\"D\n" +
 	"\tAbortFeed\x127\n" +
 	"\texception\x18\x01 \x01(\v2\x19.monty.v1.RaisedExceptionR\texception\"\x83\x01\n" +
 	"\n" +
@@ -8164,7 +8443,7 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\n" +
 	"\bShutdown\"9\n" +
 	"\x13InstallDependencies\x12\"\n" +
-	"\frequirements\x18\x01 \x03(\tR\frequirements\"\x8f\f\n" +
+	"\frequirements\x18\x01 \x03(\tR\frequirements\"\xc6\f\n" +
 	"\vWorkerEvent\x12'\n" +
 	"\x05print\x18\x01 \x01(\v2\x0f.monty.v1.PrintH\x00R\x05print\x12=\n" +
 	"\rfunction_call\x18\x02 \x01(\v2\x16.monty.v1.FunctionCallH\x00R\ffunctionCall\x12+\n" +
@@ -8195,7 +8474,8 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\n" +
 	"session_id\x18\x1c \x01(\fH\x06R\tsessionId\x88\x01\x01\x12*\n" +
 	"\x0efeed_suspended\x18\x1d \x01(\bH\aR\rfeedSuspended\x88\x01\x01\x12F\n" +
-	"\x0fexecution_clock\x18\x1e \x01(\x0e2\x18.monty.v1.ExecutionClockH\bR\x0eexecutionClock\x88\x01\x01B\x06\n" +
+	"\x0fexecution_clock\x18\x1e \x01(\x0e2\x18.monty.v1.ExecutionClockH\bR\x0eexecutionClock\x88\x01\x01\x12%\n" +
+	"\vtraceparent\x18\x1f \x01(\tH\tR\vtraceparent\x88\x01\x01B\x06\n" +
 	"\x04kindB\x12\n" +
 	"\x10_max_suspensionsB\x1b\n" +
 	"\x19_max_feed_duration_microsB\x1b\n" +
@@ -8204,12 +8484,13 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x15_restored_script_nameB\r\n" +
 	"\v_session_idB\x11\n" +
 	"\x0f_feed_suspendedB\x12\n" +
-	"\x10_execution_clockJ\x04\b\x15\x10\x16\"Q\n" +
+	"\x10_execution_clockB\x0e\n" +
+	"\f_traceparentJ\x04\b\x15\x10\x16\"Q\n" +
 	"\fPrintSegment\x12-\n" +
 	"\x06stream\x18\x01 \x01(\x0e2\x15.monty.v1.PrintStreamR\x06stream\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\";\n" +
 	"\x05Print\x122\n" +
-	"\bsegments\x18\x01 \x03(\v2\x16.monty.v1.PrintSegmentR\bsegments\"\xc1\x02\n" +
+	"\bsegments\x18\x01 \x03(\v2\x16.monty.v1.PrintSegmentR\bsegments\"\xf8\x02\n" +
 	"\fFunctionCall\x12#\n" +
 	"\rfunction_name\x18\x01 \x01(\tR\ffunctionName\x12\x12\n" +
 	"\x04args\x18\x02 \x03(\rR\x04args\x12*\n" +
@@ -8218,9 +8499,11 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\tobject_id\x18\x05 \x01(\v2\x0e.monty.v1.UuidR\bobjectId\x12*\n" +
 	"\x11allow_eager_await\x18\x06 \x01(\bR\x0fallowEagerAwait\x12'\n" +
 	"\x06values\x18\a \x01(\v2\x0f.monty.v1.ArenaR\x06values\x121\n" +
-	"\bposition\x18\b \x01(\v2\x15.monty.v1.SourceRangeR\bposition\"=\n" +
+	"\bposition\x18\b \x01(\v2\x15.monty.v1.SourceRangeR\bposition\x12%\n" +
+	"\vtraceparent\x18\t \x01(\tH\x00R\vtraceparent\x88\x01\x01B\x0e\n" +
+	"\f_traceparent\"=\n" +
 	"\rStreamedCalls\x12,\n" +
-	"\x05calls\x18\x01 \x03(\v2\x16.monty.v1.FunctionCallR\x05calls\"\xc3\x16\n" +
+	"\x05calls\x18\x01 \x03(\v2\x16.monty.v1.FunctionCallR\x05calls\"\x87\x18\n" +
 	"\x06OsCall\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\rR\x06callId\x12\x18\n" +
 	"\x06exists\x18\x02 \x01(\tH\x00R\x06exists\x12\x19\n" +
@@ -8265,7 +8548,8 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\fimport_stubs\x18  \x01(\v2\x1c.monty.v1.OsCall.ImportStubsH\x00R\vimportStubs\x12+\n" +
 	"\x04scan\x18! \x01(\v2\x15.monty.v1.OsCall.ScanH\x00R\x04scan\x12E\n" +
 	"\x0eget_type_hints\x18\" \x01(\v2\x1d.monty.v1.OsCall.GetTypeHintsH\x00R\fgetTypeHints\x12M\n" +
-	"\x10create_exclusive\x18# \x01(\v2 .monty.v1.OsCall.CreateExclusiveH\x00R\x0fcreateExclusive\x12'\n" +
+	"\x10create_exclusive\x18# \x01(\v2 .monty.v1.OsCall.CreateExclusiveH\x00R\x0fcreateExclusive\x12E\n" +
+	"\x0ewrite_bytes_at\x18$ \x01(\v2\x1d.monty.v1.OsCall.WriteBytesAtH\x00R\fwriteBytesAt\x12'\n" +
 	"\x06values\x182 \x01(\v2\x0f.monty.v1.ArenaR\x06values\x12*\n" +
 	"\x11allow_eager_await\x183 \x01(\bR\x0fallowEagerAwait\x121\n" +
 	"\bposition\x184 \x01(\v2\x15.monty.v1.SourceRangeR\bposition\x1a3\n" +
@@ -8275,7 +8559,11 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\n" +
 	"BytesWrite\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
-	"\x04data\x18\x02 \x01(\fR\x04data\x1a.\n" +
+	"\x04data\x18\x02 \x01(\fR\x04data\x1aN\n" +
+	"\fWriteBytesAt\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x12\n" +
+	"\x04data\x18\x03 \x01(\fR\x04data\x1a.\n" +
 	"\x04Open\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
 	"\x04mode\x18\x02 \x01(\tR\x04mode\x1a[\n" +
@@ -8318,9 +8606,10 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x06Import\x12\x16\n" +
 	"\x06module\x18\x01 \x01(\tR\x06module\x12\x1f\n" +
 	"\vsearch_path\x18\x02 \x03(\tR\n" +
-	"searchPath\x1a'\n" +
+	"searchPath\x1aT\n" +
 	"\vImportStubs\x12\x18\n" +
-	"\amodules\x18\x01 \x03(\tR\amodules\x1ac\n" +
+	"\amodules\x18\x01 \x03(\tR\amodules\x12+\n" +
+	"\x04file\x18\x02 \x01(\v2\x17.monty.v1.OsCall.ImportR\x04file\x1ac\n" +
 	"\fGetTypeHints\x12\x1c\n" +
 	"\bfunction\x18\x01 \x01(\tH\x00R\bfunction\x12+\n" +
 	"\bclass_id\x18\x02 \x01(\v2\x0e.monty.v1.UuidH\x00R\aclassIdB\b\n" +
@@ -8360,7 +8649,16 @@ const file_monty_v1_monty_proto_rawDesc = "" +
 	"\x17TYPE_ORIGIN_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13TYPE_ORIGIN_BUILTIN\x10\x01\x12\x17\n" +
 	"\x13TYPE_ORIGIN_SANDBOX\x10\x02\x12\x14\n" +
-	"\x10TYPE_ORIGIN_HOST\x10\x03*#\n" +
+	"\x10TYPE_ORIGIN_HOST\x10\x03*J\n" +
+	"\aClassEq\x12\x15\n" +
+	"\x11CLASS_EQ_IDENTITY\x10\x00\x12\x13\n" +
+	"\x0fCLASS_EQ_FIELDS\x10\x01\x12\x13\n" +
+	"\x0fCLASS_EQ_CUSTOM\x10\x02*m\n" +
+	"\tClassHash\x12\x17\n" +
+	"\x13CLASS_HASH_IDENTITY\x10\x00\x12\x15\n" +
+	"\x11CLASS_HASH_FIELDS\x10\x01\x12\x19\n" +
+	"\x15CLASS_HASH_UNHASHABLE\x10\x02\x12\x15\n" +
+	"\x11CLASS_HASH_CUSTOM\x10\x03*#\n" +
 	"\x0eExecutionClock\x12\b\n" +
 	"\x04WALL\x10\x00\x12\a\n" +
 	"\x03CPU\x10\x01*]\n" +
@@ -8398,248 +8696,255 @@ func file_monty_v1_monty_proto_rawDescGZIP() []byte {
 	return file_monty_v1_monty_proto_rawDescData
 }
 
-var file_monty_v1_monty_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_monty_v1_monty_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
+var file_monty_v1_monty_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_monty_v1_monty_proto_msgTypes = make([]protoimpl.MessageInfo, 86)
 var file_monty_v1_monty_proto_goTypes = []any{
 	(TypeOrigin)(0),                // 0: monty.v1.TypeOrigin
-	(ExecutionClock)(0),            // 1: monty.v1.ExecutionClock
-	(Persistence)(0),               // 2: monty.v1.Persistence
-	(TypeCheckFormat)(0),           // 3: monty.v1.TypeCheckFormat
-	(PrintStream)(0),               // 4: monty.v1.PrintStream
-	(*Unit)(nil),                   // 5: monty.v1.Unit
-	(*Arena)(nil),                  // 6: monty.v1.Arena
-	(*MontyNode)(nil),              // 7: monty.v1.MontyNode
-	(*Indexes)(nil),                // 8: monty.v1.Indexes
-	(*NodePair)(nil),               // 9: monty.v1.NodePair
-	(*NodePairs)(nil),              // 10: monty.v1.NodePairs
-	(*BigInt)(nil),                 // 11: monty.v1.BigInt
-	(*Complex)(nil),                // 12: monty.v1.Complex
-	(*NamedTupleNode)(nil),         // 13: monty.v1.NamedTupleNode
-	(*Date)(nil),                   // 14: monty.v1.Date
-	(*DateTime)(nil),               // 15: monty.v1.DateTime
-	(*Time)(nil),                   // 16: monty.v1.Time
-	(*TimeDelta)(nil),              // 17: monty.v1.TimeDelta
-	(*TimeZone)(nil),               // 18: monty.v1.TimeZone
-	(*Exception)(nil),              // 19: monty.v1.Exception
-	(*FileHandle)(nil),             // 20: monty.v1.FileHandle
-	(*Uuid)(nil),                   // 21: monty.v1.Uuid
-	(*Type)(nil),                   // 22: monty.v1.Type
-	(*ClassInstanceNode)(nil),      // 23: monty.v1.ClassInstanceNode
-	(*ModuleNode)(nil),             // 24: monty.v1.ModuleNode
-	(*Function)(nil),               // 25: monty.v1.Function
-	(*RaisedException)(nil),        // 26: monty.v1.RaisedException
-	(*ExcData)(nil),                // 27: monty.v1.ExcData
-	(*UnicodeErrorData)(nil),       // 28: monty.v1.UnicodeErrorData
-	(*JsonErrorData)(nil),          // 29: monty.v1.JsonErrorData
-	(*CodeLoc)(nil),                // 30: monty.v1.CodeLoc
-	(*SourceRange)(nil),            // 31: monty.v1.SourceRange
-	(*StackFrame)(nil),             // 32: monty.v1.StackFrame
-	(*ResourceLimits)(nil),         // 33: monty.v1.ResourceLimits
-	(*OsPolicy)(nil),               // 34: monty.v1.OsPolicy
-	(*SandboxTimeZone)(nil),        // 35: monty.v1.SandboxTimeZone
-	(*SleepMode)(nil),              // 36: monty.v1.SleepMode
-	(*SystemSleep)(nil),            // 37: monty.v1.SystemSleep
-	(*FixedDateTime)(nil),          // 38: monty.v1.FixedDateTime
-	(*RandomSeed)(nil),             // 39: monty.v1.RandomSeed
-	(*ExtFunctionResult)(nil),      // 40: monty.v1.ExtFunctionResult
-	(*ModuleFile)(nil),             // 41: monty.v1.ModuleFile
-	(*FutureResult)(nil),           // 42: monty.v1.FutureResult
-	(*NamedRef)(nil),               // 43: monty.v1.NamedRef
-	(*ClientRequest)(nil),          // 44: monty.v1.ClientRequest
-	(*Configure)(nil),              // 45: monty.v1.Configure
-	(*Feed)(nil),                   // 46: monty.v1.Feed
-	(*AbortFeed)(nil),              // 47: monty.v1.AbortFeed
-	(*ResumeCall)(nil),             // 48: monty.v1.ResumeCall
-	(*ResumeNameLookup)(nil),       // 49: monty.v1.ResumeNameLookup
-	(*ResumeFutures)(nil),          // 50: monty.v1.ResumeFutures
-	(*Dump)(nil),                   // 51: monty.v1.Dump
-	(*Load)(nil),                   // 52: monty.v1.Load
-	(*Reset)(nil),                  // 53: monty.v1.Reset
-	(*Shutdown)(nil),               // 54: monty.v1.Shutdown
-	(*InstallDependencies)(nil),    // 55: monty.v1.InstallDependencies
-	(*WorkerEvent)(nil),            // 56: monty.v1.WorkerEvent
-	(*PrintSegment)(nil),           // 57: monty.v1.PrintSegment
-	(*Print)(nil),                  // 58: monty.v1.Print
-	(*FunctionCall)(nil),           // 59: monty.v1.FunctionCall
-	(*StreamedCalls)(nil),          // 60: monty.v1.StreamedCalls
-	(*OsCall)(nil),                 // 61: monty.v1.OsCall
-	(*NameLookup)(nil),             // 62: monty.v1.NameLookup
-	(*ResolveFutures)(nil),         // 63: monty.v1.ResolveFutures
-	(*Complete)(nil),               // 64: monty.v1.Complete
-	(*Error)(nil),                  // 65: monty.v1.Error
-	(*TypingError)(nil),            // 66: monty.v1.TypingError
-	(*DumpResult)(nil),             // 67: monty.v1.DumpResult
-	(*SessionRefused)(nil),         // 68: monty.v1.SessionRefused
-	(*Ok)(nil),                     // 69: monty.v1.Ok
-	(*FatalError)(nil),             // 70: monty.v1.FatalError
-	(*ShutdownDump)(nil),           // 71: monty.v1.ShutdownDump
-	(*Ping)(nil),                   // 72: monty.v1.Ping
-	(*Pong)(nil),                   // 73: monty.v1.Pong
-	(*OsCall_TextWrite)(nil),       // 74: monty.v1.OsCall.TextWrite
-	(*OsCall_BytesWrite)(nil),      // 75: monty.v1.OsCall.BytesWrite
-	(*OsCall_Open)(nil),            // 76: monty.v1.OsCall.Open
-	(*OsCall_CreateExclusive)(nil), // 77: monty.v1.OsCall.CreateExclusive
-	(*OsCall_Mkdir)(nil),           // 78: monty.v1.OsCall.Mkdir
-	(*OsCall_Rename)(nil),          // 79: monty.v1.OsCall.Rename
-	(*OsCall_Getenv)(nil),          // 80: monty.v1.OsCall.Getenv
-	(*OsCall_TimeCall)(nil),        // 81: monty.v1.OsCall.TimeCall
-	(*OsCall_DateTimeNow)(nil),     // 82: monty.v1.OsCall.DateTimeNow
-	(*OsCall_Urandom)(nil),         // 83: monty.v1.OsCall.Urandom
-	(*OsCall_Sleep)(nil),           // 84: monty.v1.OsCall.Sleep
-	(*OsCall_AsyncSleep)(nil),      // 85: monty.v1.OsCall.AsyncSleep
-	(*OsCall_Scan)(nil),            // 86: monty.v1.OsCall.Scan
-	(*OsCall_Import)(nil),          // 87: monty.v1.OsCall.Import
-	(*OsCall_ImportStubs)(nil),     // 88: monty.v1.OsCall.ImportStubs
-	(*OsCall_GetTypeHints)(nil),    // 89: monty.v1.OsCall.GetTypeHints
+	(ClassEq)(0),                   // 1: monty.v1.ClassEq
+	(ClassHash)(0),                 // 2: monty.v1.ClassHash
+	(ExecutionClock)(0),            // 3: monty.v1.ExecutionClock
+	(Persistence)(0),               // 4: monty.v1.Persistence
+	(TypeCheckFormat)(0),           // 5: monty.v1.TypeCheckFormat
+	(PrintStream)(0),               // 6: monty.v1.PrintStream
+	(*Unit)(nil),                   // 7: monty.v1.Unit
+	(*Arena)(nil),                  // 8: monty.v1.Arena
+	(*MontyNode)(nil),              // 9: monty.v1.MontyNode
+	(*Indexes)(nil),                // 10: monty.v1.Indexes
+	(*NodePair)(nil),               // 11: monty.v1.NodePair
+	(*NodePairs)(nil),              // 12: monty.v1.NodePairs
+	(*BigInt)(nil),                 // 13: monty.v1.BigInt
+	(*Complex)(nil),                // 14: monty.v1.Complex
+	(*NamedTupleNode)(nil),         // 15: monty.v1.NamedTupleNode
+	(*Date)(nil),                   // 16: monty.v1.Date
+	(*DateTime)(nil),               // 17: monty.v1.DateTime
+	(*Time)(nil),                   // 18: monty.v1.Time
+	(*TimeDelta)(nil),              // 19: monty.v1.TimeDelta
+	(*TimeZone)(nil),               // 20: monty.v1.TimeZone
+	(*Exception)(nil),              // 21: monty.v1.Exception
+	(*FileHandle)(nil),             // 22: monty.v1.FileHandle
+	(*Uuid)(nil),                   // 23: monty.v1.Uuid
+	(*Type)(nil),                   // 24: monty.v1.Type
+	(*ClassInstanceNode)(nil),      // 25: monty.v1.ClassInstanceNode
+	(*ModuleNode)(nil),             // 26: monty.v1.ModuleNode
+	(*Function)(nil),               // 27: monty.v1.Function
+	(*RaisedException)(nil),        // 28: monty.v1.RaisedException
+	(*ExcData)(nil),                // 29: monty.v1.ExcData
+	(*UnicodeErrorData)(nil),       // 30: monty.v1.UnicodeErrorData
+	(*JsonErrorData)(nil),          // 31: monty.v1.JsonErrorData
+	(*CodeLoc)(nil),                // 32: monty.v1.CodeLoc
+	(*SourceRange)(nil),            // 33: monty.v1.SourceRange
+	(*StackFrame)(nil),             // 34: monty.v1.StackFrame
+	(*ResourceLimits)(nil),         // 35: monty.v1.ResourceLimits
+	(*OsPolicy)(nil),               // 36: monty.v1.OsPolicy
+	(*SandboxTimeZone)(nil),        // 37: monty.v1.SandboxTimeZone
+	(*SleepMode)(nil),              // 38: monty.v1.SleepMode
+	(*SystemSleep)(nil),            // 39: monty.v1.SystemSleep
+	(*FixedDateTime)(nil),          // 40: monty.v1.FixedDateTime
+	(*RandomSeed)(nil),             // 41: monty.v1.RandomSeed
+	(*ExtFunctionResult)(nil),      // 42: monty.v1.ExtFunctionResult
+	(*ModuleFile)(nil),             // 43: monty.v1.ModuleFile
+	(*FutureResult)(nil),           // 44: monty.v1.FutureResult
+	(*NamedRef)(nil),               // 45: monty.v1.NamedRef
+	(*ClientRequest)(nil),          // 46: monty.v1.ClientRequest
+	(*Configure)(nil),              // 47: monty.v1.Configure
+	(*Feed)(nil),                   // 48: monty.v1.Feed
+	(*AbortFeed)(nil),              // 49: monty.v1.AbortFeed
+	(*ResumeCall)(nil),             // 50: monty.v1.ResumeCall
+	(*ResumeNameLookup)(nil),       // 51: monty.v1.ResumeNameLookup
+	(*ResumeFutures)(nil),          // 52: monty.v1.ResumeFutures
+	(*Dump)(nil),                   // 53: monty.v1.Dump
+	(*Load)(nil),                   // 54: monty.v1.Load
+	(*Reset)(nil),                  // 55: monty.v1.Reset
+	(*Shutdown)(nil),               // 56: monty.v1.Shutdown
+	(*InstallDependencies)(nil),    // 57: monty.v1.InstallDependencies
+	(*WorkerEvent)(nil),            // 58: monty.v1.WorkerEvent
+	(*PrintSegment)(nil),           // 59: monty.v1.PrintSegment
+	(*Print)(nil),                  // 60: monty.v1.Print
+	(*FunctionCall)(nil),           // 61: monty.v1.FunctionCall
+	(*StreamedCalls)(nil),          // 62: monty.v1.StreamedCalls
+	(*OsCall)(nil),                 // 63: monty.v1.OsCall
+	(*NameLookup)(nil),             // 64: monty.v1.NameLookup
+	(*ResolveFutures)(nil),         // 65: monty.v1.ResolveFutures
+	(*Complete)(nil),               // 66: monty.v1.Complete
+	(*Error)(nil),                  // 67: monty.v1.Error
+	(*TypingError)(nil),            // 68: monty.v1.TypingError
+	(*DumpResult)(nil),             // 69: monty.v1.DumpResult
+	(*SessionRefused)(nil),         // 70: monty.v1.SessionRefused
+	(*Ok)(nil),                     // 71: monty.v1.Ok
+	(*FatalError)(nil),             // 72: monty.v1.FatalError
+	(*ShutdownDump)(nil),           // 73: monty.v1.ShutdownDump
+	(*Ping)(nil),                   // 74: monty.v1.Ping
+	(*Pong)(nil),                   // 75: monty.v1.Pong
+	(*OsCall_TextWrite)(nil),       // 76: monty.v1.OsCall.TextWrite
+	(*OsCall_BytesWrite)(nil),      // 77: monty.v1.OsCall.BytesWrite
+	(*OsCall_WriteBytesAt)(nil),    // 78: monty.v1.OsCall.WriteBytesAt
+	(*OsCall_Open)(nil),            // 79: monty.v1.OsCall.Open
+	(*OsCall_CreateExclusive)(nil), // 80: monty.v1.OsCall.CreateExclusive
+	(*OsCall_Mkdir)(nil),           // 81: monty.v1.OsCall.Mkdir
+	(*OsCall_Rename)(nil),          // 82: monty.v1.OsCall.Rename
+	(*OsCall_Getenv)(nil),          // 83: monty.v1.OsCall.Getenv
+	(*OsCall_TimeCall)(nil),        // 84: monty.v1.OsCall.TimeCall
+	(*OsCall_DateTimeNow)(nil),     // 85: monty.v1.OsCall.DateTimeNow
+	(*OsCall_Urandom)(nil),         // 86: monty.v1.OsCall.Urandom
+	(*OsCall_Sleep)(nil),           // 87: monty.v1.OsCall.Sleep
+	(*OsCall_AsyncSleep)(nil),      // 88: monty.v1.OsCall.AsyncSleep
+	(*OsCall_Scan)(nil),            // 89: monty.v1.OsCall.Scan
+	(*OsCall_Import)(nil),          // 90: monty.v1.OsCall.Import
+	(*OsCall_ImportStubs)(nil),     // 91: monty.v1.OsCall.ImportStubs
+	(*OsCall_GetTypeHints)(nil),    // 92: monty.v1.OsCall.GetTypeHints
 }
 var file_monty_v1_monty_proto_depIdxs = []int32{
-	7,   // 0: monty.v1.Arena.nodes:type_name -> monty.v1.MontyNode
-	5,   // 1: monty.v1.MontyNode.ellipsis:type_name -> monty.v1.Unit
-	5,   // 2: monty.v1.MontyNode.none:type_name -> monty.v1.Unit
-	5,   // 3: monty.v1.MontyNode.not_implemented:type_name -> monty.v1.Unit
-	11,  // 4: monty.v1.MontyNode.bigint:type_name -> monty.v1.BigInt
-	21,  // 5: monty.v1.MontyNode.uuid:type_name -> monty.v1.Uuid
-	8,   // 6: monty.v1.MontyNode.list:type_name -> monty.v1.Indexes
-	8,   // 7: monty.v1.MontyNode.tuple:type_name -> monty.v1.Indexes
-	13,  // 8: monty.v1.MontyNode.named_tuple:type_name -> monty.v1.NamedTupleNode
-	10,  // 9: monty.v1.MontyNode.dict:type_name -> monty.v1.NodePairs
-	8,   // 10: monty.v1.MontyNode.set:type_name -> monty.v1.Indexes
-	8,   // 11: monty.v1.MontyNode.frozen_set:type_name -> monty.v1.Indexes
-	14,  // 12: monty.v1.MontyNode.date:type_name -> monty.v1.Date
-	16,  // 13: monty.v1.MontyNode.time:type_name -> monty.v1.Time
-	15,  // 14: monty.v1.MontyNode.datetime:type_name -> monty.v1.DateTime
-	17,  // 15: monty.v1.MontyNode.timedelta:type_name -> monty.v1.TimeDelta
-	18,  // 16: monty.v1.MontyNode.timezone:type_name -> monty.v1.TimeZone
-	19,  // 17: monty.v1.MontyNode.exception:type_name -> monty.v1.Exception
-	22,  // 18: monty.v1.MontyNode.type:type_name -> monty.v1.Type
-	23,  // 19: monty.v1.MontyNode.class_instance:type_name -> monty.v1.ClassInstanceNode
-	25,  // 20: monty.v1.MontyNode.function:type_name -> monty.v1.Function
-	20,  // 21: monty.v1.MontyNode.file_handle:type_name -> monty.v1.FileHandle
-	12,  // 22: monty.v1.MontyNode.complex:type_name -> monty.v1.Complex
-	24,  // 23: monty.v1.MontyNode.module:type_name -> monty.v1.ModuleNode
-	9,   // 24: monty.v1.NodePairs.pairs:type_name -> monty.v1.NodePair
-	21,  // 25: monty.v1.Type.id:type_name -> monty.v1.Uuid
+	9,   // 0: monty.v1.Arena.nodes:type_name -> monty.v1.MontyNode
+	7,   // 1: monty.v1.MontyNode.ellipsis:type_name -> monty.v1.Unit
+	7,   // 2: monty.v1.MontyNode.none:type_name -> monty.v1.Unit
+	7,   // 3: monty.v1.MontyNode.not_implemented:type_name -> monty.v1.Unit
+	13,  // 4: monty.v1.MontyNode.bigint:type_name -> monty.v1.BigInt
+	23,  // 5: monty.v1.MontyNode.uuid:type_name -> monty.v1.Uuid
+	10,  // 6: monty.v1.MontyNode.list:type_name -> monty.v1.Indexes
+	10,  // 7: monty.v1.MontyNode.tuple:type_name -> monty.v1.Indexes
+	15,  // 8: monty.v1.MontyNode.named_tuple:type_name -> monty.v1.NamedTupleNode
+	12,  // 9: monty.v1.MontyNode.dict:type_name -> monty.v1.NodePairs
+	10,  // 10: monty.v1.MontyNode.set:type_name -> monty.v1.Indexes
+	10,  // 11: monty.v1.MontyNode.frozen_set:type_name -> monty.v1.Indexes
+	16,  // 12: monty.v1.MontyNode.date:type_name -> monty.v1.Date
+	18,  // 13: monty.v1.MontyNode.time:type_name -> monty.v1.Time
+	17,  // 14: monty.v1.MontyNode.datetime:type_name -> monty.v1.DateTime
+	19,  // 15: monty.v1.MontyNode.timedelta:type_name -> monty.v1.TimeDelta
+	20,  // 16: monty.v1.MontyNode.timezone:type_name -> monty.v1.TimeZone
+	21,  // 17: monty.v1.MontyNode.exception:type_name -> monty.v1.Exception
+	24,  // 18: monty.v1.MontyNode.type:type_name -> monty.v1.Type
+	25,  // 19: monty.v1.MontyNode.class_instance:type_name -> monty.v1.ClassInstanceNode
+	27,  // 20: monty.v1.MontyNode.function:type_name -> monty.v1.Function
+	22,  // 21: monty.v1.MontyNode.file_handle:type_name -> monty.v1.FileHandle
+	14,  // 22: monty.v1.MontyNode.complex:type_name -> monty.v1.Complex
+	26,  // 23: monty.v1.MontyNode.module:type_name -> monty.v1.ModuleNode
+	11,  // 24: monty.v1.NodePairs.pairs:type_name -> monty.v1.NodePair
+	23,  // 25: monty.v1.Type.id:type_name -> monty.v1.Uuid
 	0,   // 26: monty.v1.Type.origin:type_name -> monty.v1.TypeOrigin
-	10,  // 27: monty.v1.Type.attrs:type_name -> monty.v1.NodePairs
-	21,  // 28: monty.v1.ClassInstanceNode.instance_id:type_name -> monty.v1.Uuid
-	10,  // 29: monty.v1.ClassInstanceNode.attrs:type_name -> monty.v1.NodePairs
-	21,  // 30: monty.v1.ModuleNode.id:type_name -> monty.v1.Uuid
-	10,  // 31: monty.v1.ModuleNode.attrs:type_name -> monty.v1.NodePairs
-	32,  // 32: monty.v1.RaisedException.traceback:type_name -> monty.v1.StackFrame
-	27,  // 33: monty.v1.RaisedException.data:type_name -> monty.v1.ExcData
-	28,  // 34: monty.v1.ExcData.unicode:type_name -> monty.v1.UnicodeErrorData
-	29,  // 35: monty.v1.ExcData.json:type_name -> monty.v1.JsonErrorData
-	30,  // 36: monty.v1.StackFrame.start:type_name -> monty.v1.CodeLoc
-	30,  // 37: monty.v1.StackFrame.end:type_name -> monty.v1.CodeLoc
-	5,   // 38: monty.v1.OsPolicy.system:type_name -> monty.v1.Unit
-	5,   // 39: monty.v1.OsPolicy.call_host:type_name -> monty.v1.Unit
-	38,  // 40: monty.v1.OsPolicy.fixed:type_name -> monty.v1.FixedDateTime
-	35,  // 41: monty.v1.OsPolicy.timezone:type_name -> monty.v1.SandboxTimeZone
-	36,  // 42: monty.v1.OsPolicy.sleep:type_name -> monty.v1.SleepMode
-	5,   // 43: monty.v1.OsPolicy.random_system:type_name -> monty.v1.Unit
-	5,   // 44: monty.v1.OsPolicy.random_call_host:type_name -> monty.v1.Unit
-	39,  // 45: monty.v1.OsPolicy.seed:type_name -> monty.v1.RandomSeed
-	5,   // 46: monty.v1.OsPolicy.zero:type_name -> monty.v1.Unit
-	5,   // 47: monty.v1.OsPolicy.elapsed:type_name -> monty.v1.Unit
-	5,   // 48: monty.v1.SandboxTimeZone.utc:type_name -> monty.v1.Unit
-	18,  // 49: monty.v1.SandboxTimeZone.fixed:type_name -> monty.v1.TimeZone
-	37,  // 50: monty.v1.SleepMode.system:type_name -> monty.v1.SystemSleep
-	5,   // 51: monty.v1.SleepMode.call_host:type_name -> monty.v1.Unit
-	5,   // 52: monty.v1.SleepMode.zero:type_name -> monty.v1.Unit
-	26,  // 53: monty.v1.ExtFunctionResult.error:type_name -> monty.v1.RaisedException
-	5,   // 54: monty.v1.ExtFunctionResult.not_handled:type_name -> monty.v1.Unit
-	41,  // 55: monty.v1.ExtFunctionResult.module_file:type_name -> monty.v1.ModuleFile
-	40,  // 56: monty.v1.FutureResult.result:type_name -> monty.v1.ExtFunctionResult
-	45,  // 57: monty.v1.ClientRequest.configure:type_name -> monty.v1.Configure
-	55,  // 58: monty.v1.ClientRequest.install_dependencies:type_name -> monty.v1.InstallDependencies
-	46,  // 59: monty.v1.ClientRequest.feed:type_name -> monty.v1.Feed
-	48,  // 60: monty.v1.ClientRequest.resume_call:type_name -> monty.v1.ResumeCall
-	49,  // 61: monty.v1.ClientRequest.resume_name_lookup:type_name -> monty.v1.ResumeNameLookup
-	50,  // 62: monty.v1.ClientRequest.resume_futures:type_name -> monty.v1.ResumeFutures
-	51,  // 63: monty.v1.ClientRequest.dump:type_name -> monty.v1.Dump
-	52,  // 64: monty.v1.ClientRequest.load:type_name -> monty.v1.Load
-	53,  // 65: monty.v1.ClientRequest.reset:type_name -> monty.v1.Reset
-	54,  // 66: monty.v1.ClientRequest.shutdown:type_name -> monty.v1.Shutdown
-	47,  // 67: monty.v1.ClientRequest.abort_feed:type_name -> monty.v1.AbortFeed
-	73,  // 68: monty.v1.ClientRequest.pong:type_name -> monty.v1.Pong
-	33,  // 69: monty.v1.Configure.limits:type_name -> monty.v1.ResourceLimits
-	3,   // 70: monty.v1.Configure.type_check_format:type_name -> monty.v1.TypeCheckFormat
-	34,  // 71: monty.v1.Configure.os_policy:type_name -> monty.v1.OsPolicy
-	2,   // 72: monty.v1.Configure.persistence:type_name -> monty.v1.Persistence
-	1,   // 73: monty.v1.Configure.execution_clock:type_name -> monty.v1.ExecutionClock
-	46,  // 74: monty.v1.Configure.feed:type_name -> monty.v1.Feed
-	52,  // 75: monty.v1.Configure.load:type_name -> monty.v1.Load
-	43,  // 76: monty.v1.Feed.inputs:type_name -> monty.v1.NamedRef
-	6,   // 77: monty.v1.Feed.values:type_name -> monty.v1.Arena
-	26,  // 78: monty.v1.AbortFeed.exception:type_name -> monty.v1.RaisedException
-	40,  // 79: monty.v1.ResumeCall.result:type_name -> monty.v1.ExtFunctionResult
-	6,   // 80: monty.v1.ResumeCall.values:type_name -> monty.v1.Arena
-	6,   // 81: monty.v1.ResumeNameLookup.values:type_name -> monty.v1.Arena
-	5,   // 82: monty.v1.ResumeNameLookup.undefined:type_name -> monty.v1.Unit
-	26,  // 83: monty.v1.ResumeNameLookup.error:type_name -> monty.v1.RaisedException
-	42,  // 84: monty.v1.ResumeFutures.results:type_name -> monty.v1.FutureResult
-	6,   // 85: monty.v1.ResumeFutures.values:type_name -> monty.v1.Arena
-	58,  // 86: monty.v1.WorkerEvent.print:type_name -> monty.v1.Print
-	59,  // 87: monty.v1.WorkerEvent.function_call:type_name -> monty.v1.FunctionCall
-	61,  // 88: monty.v1.WorkerEvent.os_call:type_name -> monty.v1.OsCall
-	62,  // 89: monty.v1.WorkerEvent.name_lookup:type_name -> monty.v1.NameLookup
-	63,  // 90: monty.v1.WorkerEvent.resolve_futures:type_name -> monty.v1.ResolveFutures
-	64,  // 91: monty.v1.WorkerEvent.complete:type_name -> monty.v1.Complete
-	65,  // 92: monty.v1.WorkerEvent.error:type_name -> monty.v1.Error
-	66,  // 93: monty.v1.WorkerEvent.typing_error:type_name -> monty.v1.TypingError
-	67,  // 94: monty.v1.WorkerEvent.dump_result:type_name -> monty.v1.DumpResult
-	69,  // 95: monty.v1.WorkerEvent.ok:type_name -> monty.v1.Ok
-	70,  // 96: monty.v1.WorkerEvent.fatal_error:type_name -> monty.v1.FatalError
-	71,  // 97: monty.v1.WorkerEvent.shutdown:type_name -> monty.v1.ShutdownDump
-	72,  // 98: monty.v1.WorkerEvent.ping:type_name -> monty.v1.Ping
-	68,  // 99: monty.v1.WorkerEvent.session_refused:type_name -> monty.v1.SessionRefused
-	60,  // 100: monty.v1.WorkerEvent.streamed_calls:type_name -> monty.v1.StreamedCalls
-	1,   // 101: monty.v1.WorkerEvent.execution_clock:type_name -> monty.v1.ExecutionClock
-	4,   // 102: monty.v1.PrintSegment.stream:type_name -> monty.v1.PrintStream
-	57,  // 103: monty.v1.Print.segments:type_name -> monty.v1.PrintSegment
-	9,   // 104: monty.v1.FunctionCall.kwargs:type_name -> monty.v1.NodePair
-	21,  // 105: monty.v1.FunctionCall.object_id:type_name -> monty.v1.Uuid
-	6,   // 106: monty.v1.FunctionCall.values:type_name -> monty.v1.Arena
-	31,  // 107: monty.v1.FunctionCall.position:type_name -> monty.v1.SourceRange
-	59,  // 108: monty.v1.StreamedCalls.calls:type_name -> monty.v1.FunctionCall
-	74,  // 109: monty.v1.OsCall.write_text:type_name -> monty.v1.OsCall.TextWrite
-	74,  // 110: monty.v1.OsCall.append_text:type_name -> monty.v1.OsCall.TextWrite
-	75,  // 111: monty.v1.OsCall.write_bytes:type_name -> monty.v1.OsCall.BytesWrite
-	75,  // 112: monty.v1.OsCall.append_bytes:type_name -> monty.v1.OsCall.BytesWrite
-	76,  // 113: monty.v1.OsCall.open:type_name -> monty.v1.OsCall.Open
-	78,  // 114: monty.v1.OsCall.mkdir:type_name -> monty.v1.OsCall.Mkdir
-	79,  // 115: monty.v1.OsCall.rename:type_name -> monty.v1.OsCall.Rename
-	80,  // 116: monty.v1.OsCall.getenv:type_name -> monty.v1.OsCall.Getenv
-	5,   // 117: monty.v1.OsCall.get_environ:type_name -> monty.v1.Unit
-	5,   // 118: monty.v1.OsCall.date_today:type_name -> monty.v1.Unit
-	82,  // 119: monty.v1.OsCall.date_time_now:type_name -> monty.v1.OsCall.DateTimeNow
-	83,  // 120: monty.v1.OsCall.urandom:type_name -> monty.v1.OsCall.Urandom
-	81,  // 121: monty.v1.OsCall.time:type_name -> monty.v1.OsCall.TimeCall
-	84,  // 122: monty.v1.OsCall.sleep:type_name -> monty.v1.OsCall.Sleep
-	85,  // 123: monty.v1.OsCall.async_sleep:type_name -> monty.v1.OsCall.AsyncSleep
-	84,  // 124: monty.v1.OsCall.system_sleep:type_name -> monty.v1.OsCall.Sleep
-	85,  // 125: monty.v1.OsCall.async_system_sleep:type_name -> monty.v1.OsCall.AsyncSleep
-	87,  // 126: monty.v1.OsCall.import:type_name -> monty.v1.OsCall.Import
-	88,  // 127: monty.v1.OsCall.import_stubs:type_name -> monty.v1.OsCall.ImportStubs
-	86,  // 128: monty.v1.OsCall.scan:type_name -> monty.v1.OsCall.Scan
-	89,  // 129: monty.v1.OsCall.get_type_hints:type_name -> monty.v1.OsCall.GetTypeHints
-	77,  // 130: monty.v1.OsCall.create_exclusive:type_name -> monty.v1.OsCall.CreateExclusive
-	6,   // 131: monty.v1.OsCall.values:type_name -> monty.v1.Arena
-	31,  // 132: monty.v1.OsCall.position:type_name -> monty.v1.SourceRange
-	21,  // 133: monty.v1.NameLookup.object_id:type_name -> monty.v1.Uuid
-	31,  // 134: monty.v1.NameLookup.position:type_name -> monty.v1.SourceRange
-	31,  // 135: monty.v1.ResolveFutures.position:type_name -> monty.v1.SourceRange
-	6,   // 136: monty.v1.Complete.values:type_name -> monty.v1.Arena
-	26,  // 137: monty.v1.Error.exception:type_name -> monty.v1.RaisedException
-	18,  // 138: monty.v1.OsCall.DateTimeNow.tz:type_name -> monty.v1.TimeZone
-	21,  // 139: monty.v1.OsCall.GetTypeHints.class_id:type_name -> monty.v1.Uuid
-	44,  // 140: monty.v1.MontySession.Session:input_type -> monty.v1.ClientRequest
-	56,  // 141: monty.v1.MontySession.Session:output_type -> monty.v1.WorkerEvent
-	141, // [141:142] is the sub-list for method output_type
-	140, // [140:141] is the sub-list for method input_type
-	140, // [140:140] is the sub-list for extension type_name
-	140, // [140:140] is the sub-list for extension extendee
-	0,   // [0:140] is the sub-list for field type_name
+	12,  // 27: monty.v1.Type.attrs:type_name -> monty.v1.NodePairs
+	1,   // 28: monty.v1.Type.eq:type_name -> monty.v1.ClassEq
+	2,   // 29: monty.v1.Type.hash:type_name -> monty.v1.ClassHash
+	23,  // 30: monty.v1.ClassInstanceNode.instance_id:type_name -> monty.v1.Uuid
+	12,  // 31: monty.v1.ClassInstanceNode.attrs:type_name -> monty.v1.NodePairs
+	23,  // 32: monty.v1.ModuleNode.id:type_name -> monty.v1.Uuid
+	12,  // 33: monty.v1.ModuleNode.attrs:type_name -> monty.v1.NodePairs
+	34,  // 34: monty.v1.RaisedException.traceback:type_name -> monty.v1.StackFrame
+	29,  // 35: monty.v1.RaisedException.data:type_name -> monty.v1.ExcData
+	30,  // 36: monty.v1.ExcData.unicode:type_name -> monty.v1.UnicodeErrorData
+	31,  // 37: monty.v1.ExcData.json:type_name -> monty.v1.JsonErrorData
+	32,  // 38: monty.v1.StackFrame.start:type_name -> monty.v1.CodeLoc
+	32,  // 39: monty.v1.StackFrame.end:type_name -> monty.v1.CodeLoc
+	7,   // 40: monty.v1.OsPolicy.system:type_name -> monty.v1.Unit
+	7,   // 41: monty.v1.OsPolicy.call_host:type_name -> monty.v1.Unit
+	40,  // 42: monty.v1.OsPolicy.fixed:type_name -> monty.v1.FixedDateTime
+	37,  // 43: monty.v1.OsPolicy.timezone:type_name -> monty.v1.SandboxTimeZone
+	38,  // 44: monty.v1.OsPolicy.sleep:type_name -> monty.v1.SleepMode
+	7,   // 45: monty.v1.OsPolicy.random_system:type_name -> monty.v1.Unit
+	7,   // 46: monty.v1.OsPolicy.random_call_host:type_name -> monty.v1.Unit
+	41,  // 47: monty.v1.OsPolicy.seed:type_name -> monty.v1.RandomSeed
+	7,   // 48: monty.v1.OsPolicy.zero:type_name -> monty.v1.Unit
+	7,   // 49: monty.v1.OsPolicy.elapsed:type_name -> monty.v1.Unit
+	7,   // 50: monty.v1.SandboxTimeZone.utc:type_name -> monty.v1.Unit
+	20,  // 51: monty.v1.SandboxTimeZone.fixed:type_name -> monty.v1.TimeZone
+	39,  // 52: monty.v1.SleepMode.system:type_name -> monty.v1.SystemSleep
+	7,   // 53: monty.v1.SleepMode.call_host:type_name -> monty.v1.Unit
+	7,   // 54: monty.v1.SleepMode.zero:type_name -> monty.v1.Unit
+	28,  // 55: monty.v1.ExtFunctionResult.error:type_name -> monty.v1.RaisedException
+	7,   // 56: monty.v1.ExtFunctionResult.not_handled:type_name -> monty.v1.Unit
+	43,  // 57: monty.v1.ExtFunctionResult.module_file:type_name -> monty.v1.ModuleFile
+	42,  // 58: monty.v1.FutureResult.result:type_name -> monty.v1.ExtFunctionResult
+	47,  // 59: monty.v1.ClientRequest.configure:type_name -> monty.v1.Configure
+	57,  // 60: monty.v1.ClientRequest.install_dependencies:type_name -> monty.v1.InstallDependencies
+	48,  // 61: monty.v1.ClientRequest.feed:type_name -> monty.v1.Feed
+	50,  // 62: monty.v1.ClientRequest.resume_call:type_name -> monty.v1.ResumeCall
+	51,  // 63: monty.v1.ClientRequest.resume_name_lookup:type_name -> monty.v1.ResumeNameLookup
+	52,  // 64: monty.v1.ClientRequest.resume_futures:type_name -> monty.v1.ResumeFutures
+	53,  // 65: monty.v1.ClientRequest.dump:type_name -> monty.v1.Dump
+	54,  // 66: monty.v1.ClientRequest.load:type_name -> monty.v1.Load
+	55,  // 67: monty.v1.ClientRequest.reset:type_name -> monty.v1.Reset
+	56,  // 68: monty.v1.ClientRequest.shutdown:type_name -> monty.v1.Shutdown
+	49,  // 69: monty.v1.ClientRequest.abort_feed:type_name -> monty.v1.AbortFeed
+	75,  // 70: monty.v1.ClientRequest.pong:type_name -> monty.v1.Pong
+	35,  // 71: monty.v1.Configure.limits:type_name -> monty.v1.ResourceLimits
+	5,   // 72: monty.v1.Configure.type_check_format:type_name -> monty.v1.TypeCheckFormat
+	36,  // 73: monty.v1.Configure.os_policy:type_name -> monty.v1.OsPolicy
+	4,   // 74: monty.v1.Configure.persistence:type_name -> monty.v1.Persistence
+	3,   // 75: monty.v1.Configure.execution_clock:type_name -> monty.v1.ExecutionClock
+	48,  // 76: monty.v1.Configure.feed:type_name -> monty.v1.Feed
+	54,  // 77: monty.v1.Configure.load:type_name -> monty.v1.Load
+	45,  // 78: monty.v1.Feed.inputs:type_name -> monty.v1.NamedRef
+	8,   // 79: monty.v1.Feed.values:type_name -> monty.v1.Arena
+	28,  // 80: monty.v1.AbortFeed.exception:type_name -> monty.v1.RaisedException
+	42,  // 81: monty.v1.ResumeCall.result:type_name -> monty.v1.ExtFunctionResult
+	8,   // 82: monty.v1.ResumeCall.values:type_name -> monty.v1.Arena
+	8,   // 83: monty.v1.ResumeNameLookup.values:type_name -> monty.v1.Arena
+	7,   // 84: monty.v1.ResumeNameLookup.undefined:type_name -> monty.v1.Unit
+	28,  // 85: monty.v1.ResumeNameLookup.error:type_name -> monty.v1.RaisedException
+	44,  // 86: monty.v1.ResumeFutures.results:type_name -> monty.v1.FutureResult
+	8,   // 87: monty.v1.ResumeFutures.values:type_name -> monty.v1.Arena
+	60,  // 88: monty.v1.WorkerEvent.print:type_name -> monty.v1.Print
+	61,  // 89: monty.v1.WorkerEvent.function_call:type_name -> monty.v1.FunctionCall
+	63,  // 90: monty.v1.WorkerEvent.os_call:type_name -> monty.v1.OsCall
+	64,  // 91: monty.v1.WorkerEvent.name_lookup:type_name -> monty.v1.NameLookup
+	65,  // 92: monty.v1.WorkerEvent.resolve_futures:type_name -> monty.v1.ResolveFutures
+	66,  // 93: monty.v1.WorkerEvent.complete:type_name -> monty.v1.Complete
+	67,  // 94: monty.v1.WorkerEvent.error:type_name -> monty.v1.Error
+	68,  // 95: monty.v1.WorkerEvent.typing_error:type_name -> monty.v1.TypingError
+	69,  // 96: monty.v1.WorkerEvent.dump_result:type_name -> monty.v1.DumpResult
+	71,  // 97: monty.v1.WorkerEvent.ok:type_name -> monty.v1.Ok
+	72,  // 98: monty.v1.WorkerEvent.fatal_error:type_name -> monty.v1.FatalError
+	73,  // 99: monty.v1.WorkerEvent.shutdown:type_name -> monty.v1.ShutdownDump
+	74,  // 100: monty.v1.WorkerEvent.ping:type_name -> monty.v1.Ping
+	70,  // 101: monty.v1.WorkerEvent.session_refused:type_name -> monty.v1.SessionRefused
+	62,  // 102: monty.v1.WorkerEvent.streamed_calls:type_name -> monty.v1.StreamedCalls
+	3,   // 103: monty.v1.WorkerEvent.execution_clock:type_name -> monty.v1.ExecutionClock
+	6,   // 104: monty.v1.PrintSegment.stream:type_name -> monty.v1.PrintStream
+	59,  // 105: monty.v1.Print.segments:type_name -> monty.v1.PrintSegment
+	11,  // 106: monty.v1.FunctionCall.kwargs:type_name -> monty.v1.NodePair
+	23,  // 107: monty.v1.FunctionCall.object_id:type_name -> monty.v1.Uuid
+	8,   // 108: monty.v1.FunctionCall.values:type_name -> monty.v1.Arena
+	33,  // 109: monty.v1.FunctionCall.position:type_name -> monty.v1.SourceRange
+	61,  // 110: monty.v1.StreamedCalls.calls:type_name -> monty.v1.FunctionCall
+	76,  // 111: monty.v1.OsCall.write_text:type_name -> monty.v1.OsCall.TextWrite
+	76,  // 112: monty.v1.OsCall.append_text:type_name -> monty.v1.OsCall.TextWrite
+	77,  // 113: monty.v1.OsCall.write_bytes:type_name -> monty.v1.OsCall.BytesWrite
+	77,  // 114: monty.v1.OsCall.append_bytes:type_name -> monty.v1.OsCall.BytesWrite
+	79,  // 115: monty.v1.OsCall.open:type_name -> monty.v1.OsCall.Open
+	81,  // 116: monty.v1.OsCall.mkdir:type_name -> monty.v1.OsCall.Mkdir
+	82,  // 117: monty.v1.OsCall.rename:type_name -> monty.v1.OsCall.Rename
+	83,  // 118: monty.v1.OsCall.getenv:type_name -> monty.v1.OsCall.Getenv
+	7,   // 119: monty.v1.OsCall.get_environ:type_name -> monty.v1.Unit
+	7,   // 120: monty.v1.OsCall.date_today:type_name -> monty.v1.Unit
+	85,  // 121: monty.v1.OsCall.date_time_now:type_name -> monty.v1.OsCall.DateTimeNow
+	86,  // 122: monty.v1.OsCall.urandom:type_name -> monty.v1.OsCall.Urandom
+	84,  // 123: monty.v1.OsCall.time:type_name -> monty.v1.OsCall.TimeCall
+	87,  // 124: monty.v1.OsCall.sleep:type_name -> monty.v1.OsCall.Sleep
+	88,  // 125: monty.v1.OsCall.async_sleep:type_name -> monty.v1.OsCall.AsyncSleep
+	87,  // 126: monty.v1.OsCall.system_sleep:type_name -> monty.v1.OsCall.Sleep
+	88,  // 127: monty.v1.OsCall.async_system_sleep:type_name -> monty.v1.OsCall.AsyncSleep
+	90,  // 128: monty.v1.OsCall.import:type_name -> monty.v1.OsCall.Import
+	91,  // 129: monty.v1.OsCall.import_stubs:type_name -> monty.v1.OsCall.ImportStubs
+	89,  // 130: monty.v1.OsCall.scan:type_name -> monty.v1.OsCall.Scan
+	92,  // 131: monty.v1.OsCall.get_type_hints:type_name -> monty.v1.OsCall.GetTypeHints
+	80,  // 132: monty.v1.OsCall.create_exclusive:type_name -> monty.v1.OsCall.CreateExclusive
+	78,  // 133: monty.v1.OsCall.write_bytes_at:type_name -> monty.v1.OsCall.WriteBytesAt
+	8,   // 134: monty.v1.OsCall.values:type_name -> monty.v1.Arena
+	33,  // 135: monty.v1.OsCall.position:type_name -> monty.v1.SourceRange
+	23,  // 136: monty.v1.NameLookup.object_id:type_name -> monty.v1.Uuid
+	33,  // 137: monty.v1.NameLookup.position:type_name -> monty.v1.SourceRange
+	33,  // 138: monty.v1.ResolveFutures.position:type_name -> monty.v1.SourceRange
+	8,   // 139: monty.v1.Complete.values:type_name -> monty.v1.Arena
+	28,  // 140: monty.v1.Error.exception:type_name -> monty.v1.RaisedException
+	20,  // 141: monty.v1.OsCall.DateTimeNow.tz:type_name -> monty.v1.TimeZone
+	90,  // 142: monty.v1.OsCall.ImportStubs.file:type_name -> monty.v1.OsCall.Import
+	23,  // 143: monty.v1.OsCall.GetTypeHints.class_id:type_name -> monty.v1.Uuid
+	46,  // 144: monty.v1.MontySession.Session:input_type -> monty.v1.ClientRequest
+	58,  // 145: monty.v1.MontySession.Session:output_type -> monty.v1.WorkerEvent
+	145, // [145:146] is the sub-list for method output_type
+	144, // [144:145] is the sub-list for method input_type
+	144, // [144:144] is the sub-list for extension type_name
+	144, // [144:144] is the sub-list for extension extendee
+	0,   // [0:144] is the sub-list for field type_name
 }
 
 func init() { file_monty_v1_monty_proto_init() }
@@ -8775,6 +9080,7 @@ func file_monty_v1_monty_proto_init() {
 		(*WorkerEvent_SessionRefused)(nil),
 		(*WorkerEvent_StreamedCalls)(nil),
 	}
+	file_monty_v1_monty_proto_msgTypes[54].OneofWrappers = []any{}
 	file_monty_v1_monty_proto_msgTypes[56].OneofWrappers = []any{
 		(*OsCall_Exists)(nil),
 		(*OsCall_IsFile)(nil),
@@ -8810,11 +9116,12 @@ func file_monty_v1_monty_proto_init() {
 		(*OsCall_Scan_)(nil),
 		(*OsCall_GetTypeHints_)(nil),
 		(*OsCall_CreateExclusive_)(nil),
+		(*OsCall_WriteBytesAt_)(nil),
 	}
 	file_monty_v1_monty_proto_msgTypes[66].OneofWrappers = []any{}
-	file_monty_v1_monty_proto_msgTypes[77].OneofWrappers = []any{}
-	file_monty_v1_monty_proto_msgTypes[81].OneofWrappers = []any{}
-	file_monty_v1_monty_proto_msgTypes[84].OneofWrappers = []any{
+	file_monty_v1_monty_proto_msgTypes[78].OneofWrappers = []any{}
+	file_monty_v1_monty_proto_msgTypes[82].OneofWrappers = []any{}
+	file_monty_v1_monty_proto_msgTypes[85].OneofWrappers = []any{
 		(*OsCall_GetTypeHints_Function)(nil),
 		(*OsCall_GetTypeHints_ClassId)(nil),
 	}
@@ -8823,8 +9130,8 @@ func file_monty_v1_monty_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_monty_v1_monty_proto_rawDesc), len(file_monty_v1_monty_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   85,
+			NumEnums:      7,
+			NumMessages:   86,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

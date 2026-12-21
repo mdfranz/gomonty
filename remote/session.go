@@ -16,8 +16,9 @@ import (
 
 // protocolVersion is the wire schema version this client speaks. A worker
 // rejects a session that declares nothing, or a version outside its range.
-// 8 is PROTOCOL_VERSION in monty-proto at the pinned upstream commit (see
-// proto/UPSTREAM); the worker there serves versions 7 to 8.
+// The worker at the pinned upstream commit (see proto/UPSTREAM) serves versions
+// 7 to 9. This client stays on 8, which older workers also accept: declaring 9
+// makes the worker send OsCall.write_bytes_at, which is not handled yet (#144).
 const protocolVersion = 8
 
 // session is one REPL session on one stream. It does not synchronize
@@ -149,7 +150,7 @@ func streamName(s montyv1.PrintStream) string {
 }
 
 // call sends one request and reads until the turn ends. If ctx carries an
-// active OpenTelemetry span context and req.TraceParent is unset, call attaches
+// active OpenTelemetry span context and req.Traceparent is unset, call attaches
 // a W3C traceparent header so the worker can join the trace. Print events go to
 // the context's print sink as they arrive, if it has one, and are also gathered
 // for the turn's result. Ping is answered with Pong. If the worker reports a fatal
@@ -170,8 +171,8 @@ func (s *session) call(ctx context.Context, req *montyv1.ClientRequest) (turn, e
 	stop := context.AfterFunc(ctx, s.cancel)
 	defer stop()
 
-	if req.TraceParent == nil {
-		req.TraceParent = traceParent(ctx)
+	if req.Traceparent == nil {
+		req.Traceparent = traceParent(ctx)
 	}
 	if err := s.send(req); err != nil {
 		return turn{}, s.fail(callError(ctx, "send", s.sendCause(err)))

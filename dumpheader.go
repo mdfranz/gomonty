@@ -12,7 +12,7 @@ import (
 // TestDumpHeaderRevisionMatchesCargoPin). Dumps are only portable between
 // builds with the same revision, because Monty's serialized layout changes
 // without notice.
-const montyRevision = "3f89dcbf82071896efb5e3ded507db4191e8d829"
+const montyRevision = "6a0eef842d317ed6c954008de7e7106ae74bb170"
 
 const (
 	dumpMagic         = "GMONTY\x00"

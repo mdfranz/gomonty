@@ -4,8 +4,8 @@
 # constant in dumpheader.go): TestProtoPinMatchesCargoPin fails if they drift,
 # and "make proto" regenerates remote/internal/montyv1 from the vendored file.
 source: https://github.com/pydantic/monty
-tag: v1.6.0
-commit: 3f89dcbf82071896efb5e3ded507db4191e8d829
+tag: v1.8.0-beta.4
+commit: 6a0eef842d317ed6c954008de7e7106ae74bb170
 path: crates/monty-proto/proto/monty/v1/monty.proto
-sha256: 1085e1ba5a9a73019bdc5ff36a07fb0794d1e66d48fa999e5c614298d35dedee
+sha256: cacbffe2e85f2322c3d63d4506f3dfecd1b8085b940832a1b0ea1cbeb86c5952
 license: MIT (see LICENSE in this directory)
