@@ -1,7 +1,10 @@
 package monty
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
+	"strings"
 	"testing"
 )
 
@@ -227,4 +230,103 @@ func TestReplSnapshotDumpLoadResume(t *testing.T) {
 		t.Fatalf("ResumeReturn: %v", err)
 	}
 	mustComplete(t, done, 2)
+}
+
+const suspensionMagic = "GMSUSP\x00\x01"
+
+func suspensionPayload(t testing.TB, data []byte, want uint64) []byte {
+	t.Helper()
+	raw, err := stripDumpHeader(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count, ok := bytes.CutPrefix(raw, []byte(suspensionMagic))
+	if !ok || len(count) < 8 {
+		t.Fatal("missing suspension header")
+	}
+	if got := binary.LittleEndian.Uint64(count); got != want {
+		t.Fatalf("suspension count = %d, want %d", got, want)
+	}
+	return count[8:]
+}
+
+func suspendedCallDump(t testing.TB) []byte {
+	t.Helper()
+	r, err := New("ext() + 1", CompileOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestRunner(r)
+	p, err := r.Start(t.Context(), StartOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestProgress(p)
+	data, err := p.(*Snapshot).Dump()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestLegacySnapshotDump(t *testing.T) {
+	payload := suspensionPayload(t, suspendedCallDump(t), 1)
+	p, err := LoadSnapshot(addDumpHeader(payload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestProgress(p)
+	call := p.(*Snapshot)
+	data, err := call.Dump()
+	if err != nil {
+		t.Fatal(err)
+	}
+	suspensionPayload(t, data, 1)
+	done, err := call.ResumeReturn(t.Context(), Int(41))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustComplete(t, done, 42)
+}
+
+func TestLegacyReplDump(t *testing.T) {
+	r, err := NewRepl(ReplOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestRepl(r)
+	if _, err := r.FeedRun(t.Context(), "x = 41", FeedOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := r.Dump()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := LoadRepl(addDumpHeader(suspensionPayload(t, data, 0)), ReplOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestRepl(loaded)
+	data, err = loaded.Dump()
+	if err != nil {
+		t.Fatal(err)
+	}
+	suspensionPayload(t, data, 0)
+	got, err := loaded.FeedRun(t.Context(), "x + 1", FeedOptions{})
+	if err != nil || got.Raw() != int64(42) {
+		t.Fatalf("restored REPL returned %v, %v", got.Raw(), err)
+	}
+}
+
+func TestTruncatedSuspensionHeader(t *testing.T) {
+	for n := range 8 {
+		data := addDumpHeader(append([]byte(suspensionMagic), make([]byte, n)...))
+		_, progressErr := LoadSnapshot(data)
+		_, replErr := LoadRepl(data, ReplOptions{})
+		for name, err := range map[string]error{"snapshot": progressErr, "repl": replErr} {
+			if err == nil || !strings.Contains(err.Error(), "truncated suspension header") {
+				t.Errorf("%s with %d count bytes: %v", name, n, err)
+			}
+		}
+	}
 }

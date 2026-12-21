@@ -154,3 +154,16 @@ func addSerializedRunnerSeed(f *testing.F, code string) {
 	f.Add(dump)
 	f.Add(dump[dumpHeaderLen:]) // payload without a header; the fuzz body adds one
 }
+
+func FuzzSnapshotSuspensionHeader(f *testing.F) {
+	data := suspendedCallDump(f)
+	suspensionPayload(f, data, 1)
+	f.Add(data[dumpHeaderLen:])
+	f.Add([]byte(suspensionMagic))
+	f.Fuzz(func(t *testing.T, raw []byte) {
+		p, err := LoadSnapshot(addDumpHeader(raw))
+		if err == nil {
+			closeTestProgress(p)
+		}
+	})
+}
