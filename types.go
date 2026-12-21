@@ -429,6 +429,10 @@ type ResourceLimits struct {
 	// snapshot or REPL) until Repl.Reset clears it. Once a REPL has exceeded the
 	// budget, every later feed that suspends aborts again until it is reset.
 	//
+	// Native snapshot and REPL dumps store the count without authentication.
+	// Only restore trusted dumps. A modified dump can reset the count to zero
+	// and bypass the cumulative limit.
+	//
 	// Out-of-process remote workers do not enforce this limit yet: the value is
 	// only forwarded in Configure, and the client is expected to enforce it
 	// (tracked in #135).

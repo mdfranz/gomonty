@@ -105,6 +105,7 @@ func New(code string, opts CompileOptions) (*Runner, error) {
 }
 
 // LoadRunner restores a serialized runner.
+// Only load trusted dumps. The compatibility check does not authenticate the data.
 func LoadRunner(data []byte) (*Runner, error) {
 	return loadRunner(nil, data)
 }
@@ -124,6 +125,9 @@ func loadRunner(b Backend, data []byte) (*Runner, error) {
 }
 
 // LoadSnapshot restores a serialized non-REPL or REPL snapshot without an owner REPL.
+//
+// Only load trusted dumps. The native suspension count is unauthenticated,
+// so a modified dump can reset it to zero and bypass MaxSuspensions.
 func LoadSnapshot(data []byte) (Progress, error) {
 	return loadSnapshot(nil, data)
 }
@@ -143,6 +147,9 @@ func loadSnapshot(b Backend, data []byte) (Progress, error) {
 
 // LoadReplSnapshot restores a serialized REPL snapshot and also returns a base
 // REPL handle that can be used to abandon the in-flight snippet.
+//
+// Only load trusted dumps. The native suspension count is unauthenticated,
+// so a modified dump can reset it to zero and bypass MaxSuspensions.
 func LoadReplSnapshot(data []byte) (Progress, *Repl, error) {
 	return loadReplSnapshot(nil, data)
 }
@@ -211,6 +218,9 @@ var ErrLoadUnsupported = errors.New("monty: this backend cannot load a REPL dump
 // for the check gomonty makes), and a remote dump additionally with a worker
 // that accepts it. opts.ScriptName names the REPL in telemetry; the script
 // identity inside the dump is restored by the backend.
+//
+// Only load trusted dumps. The native suspension count is unauthenticated,
+// so a modified dump can reset it to zero and bypass MaxSuspensions.
 func LoadRepl(data []byte, opts ReplOptions) (*Repl, error) {
 	data, err := stripDumpHeader(data)
 	if err != nil {
