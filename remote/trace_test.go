@@ -239,11 +239,11 @@ func TestInboundTraceparent(t *testing.T) {
 			}))
 
 			var mu sync.Mutex
-			seen := map[string]string{}
+			seen := map[string]trace.SpanContext{}
 			record := func(kind string, ctx context.Context) {
 				mu.Lock()
 				defer mu.Unlock()
-				seen[kind] = trace.SpanContextFromContext(ctx).TraceID().String()
+				seen[kind] = trace.SpanContextFromContext(ctx)
 				if _, ok := ctx.Deadline(); !ok {
 					t.Errorf("%s context lost the caller's deadline", kind)
 				}
@@ -267,8 +267,22 @@ func TestInboundTraceparent(t *testing.T) {
 			mu.Lock()
 			defer mu.Unlock()
 			for _, kind := range []string{"function", "os", "future"} {
-				if seen[kind] != tc.want {
-					t.Errorf("%s trace id = %q, want %q", kind, seen[kind], tc.want)
+				sc := seen[kind]
+				if got := sc.TraceID().String(); got != tc.want {
+					t.Errorf("%s trace id = %q, want %q", kind, got, tc.want)
+				}
+				// A real worker shares the caller's trace id, so only the span
+				// id and the remote flag show that the parent changed.
+				fromWorker := tc.want == workerTrace
+				wantSpan := caller.SpanID().String()
+				if fromWorker {
+					wantSpan = workerSpan
+				}
+				if got := sc.SpanID().String(); got != wantSpan {
+					t.Errorf("%s span id = %q, want %q", kind, got, wantSpan)
+				}
+				if sc.IsRemote() != fromWorker {
+					t.Errorf("%s remote = %v, want %v", kind, sc.IsRemote(), fromWorker)
 				}
 			}
 		})
