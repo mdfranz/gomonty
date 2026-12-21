@@ -236,6 +236,8 @@ Snapshots and runners are serializable with:
 - `LoadReplSnapshot(...)`
 - `Repl.Dump()`
 
+Only load dumps from trusted sources. The version header checks compatibility but does not authenticate the dump. In native snapshot and REPL dumps, someone who can modify the saved suspension count can reset it to zero and bypass `MaxSuspensions` across reloads.
+
 ## Errors
 
 Monty errors are returned as typed Go errors:
