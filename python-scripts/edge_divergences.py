@@ -1,4 +1,4 @@
-# Monty-specific eager iterators, assertion messages, and language limits.
+# Monty-specific eager zip (map and filter are lazy, as in CPython), assertion messages, and language limits.
 zipped = zip([1, 2], [3, 4])
 mapped = map(lambda x: x * 2, [1, 2])
 filtered = filter(lambda x: x > 1, [1, 2, 3])
@@ -33,11 +33,11 @@ try:
     exec("async def use_scope():\n    async with Scope():\n        pass\n")
 except (SyntaxError, NotImplementedError):
     rejected_async_with = True
-print(zipped, mapped, filtered, message)
+print(zipped, message)
 
 assert isinstance(zipped, list) and zipped == [(1, 3), (2, 4)]
-assert isinstance(mapped, list) and mapped == [2, 4]
-assert isinstance(filtered, list) and filtered == [2, 3]
+assert list(mapped) == [2, 4]
+assert list(filtered) == [2, 3]
 assert message == "assert 5 == 6"
 assert tracebacks == [None]
 assert missing_contextlib

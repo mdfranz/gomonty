@@ -30,9 +30,9 @@ strip = false
 
 [workspace.dependencies]
 # Upstream Monty pin. Keep both rev values aligned when bumping.
-monty = { git = "https://github.com/pydantic/monty.git", rev = "3f89dcbf82071896efb5e3ded507db4191e8d829" }
-monty_type_checking = { git = "https://github.com/pydantic/monty.git", package = "monty-type-checking", rev = "3f89dcbf82071896efb5e3ded507db4191e8d829" }
-monty_types = { git = "https://github.com/pydantic/monty.git", package = "monty-types", rev = "3f89dcbf82071896efb5e3ded507db4191e8d829" }
+monty = { git = "https://github.com/pydantic/monty.git", rev = "6a0eef842d317ed6c954008de7e7106ae74bb170" }
+monty_type_checking = { git = "https://github.com/pydantic/monty.git", package = "monty-type-checking", rev = "6a0eef842d317ed6c954008de7e7106ae74bb170" }
+monty_types = { git = "https://github.com/pydantic/monty.git", package = "monty-types", rev = "6a0eef842d317ed6c954008de7e7106ae74bb170" }
 serde = { version = "1.0", features = ["derive"] }
 serde_bytes = "0.11"
 serde_json = "1.0"

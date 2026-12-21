@@ -130,8 +130,8 @@ func TestSessionIsConfiguredAndReused(t *testing.T) {
 	if cfg.GetScriptName() != "session.py" {
 		t.Errorf("script name = %q", cfg.GetScriptName())
 	}
-	if cfg.GetProtocolVersion() != 8 {
-		t.Errorf("protocol version = %d, want 8 (a worker rejects 0)", cfg.GetProtocolVersion())
+	if cfg.GetProtocolVersion() != 9 {
+		t.Errorf("protocol version = %d, want 9 (a worker rejects 0)", cfg.GetProtocolVersion())
 	}
 	l := cfg.GetLimits()
 	if l.GetMaxFeedDurationMicros() != 2_000_000 || l.GetMaxMemoryBytes() != 1<<20 ||
