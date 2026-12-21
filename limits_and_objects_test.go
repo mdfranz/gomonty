@@ -34,8 +34,25 @@ func TestMaxSuspensionsEnforcedRunner(t *testing.T) {
 	if !strings.Contains(rtErr.Error(), "suspension limit 5 exceeded") {
 		t.Fatalf("error = %q, want substring %q", rtErr.Error(), "suspension limit 5 exceeded")
 	}
+	if !errors.Is(err, ErrSuspensionLimit) {
+		t.Fatalf("err = %v, want ErrSuspensionLimit", err)
+	}
 	if calls != 5 {
 		t.Fatalf("host calls serviced = %d, want 5 before aborting on 6th suspension", calls)
+	}
+}
+
+func TestSuspensionLimitErrorRequiresInterpreterClassification(t *testing.T) {
+	runner, err := New("raise RuntimeError('suspension limit 5 exceeded')", CompileOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestRunner(runner)
+
+	_, err = runner.Run(t.Context(), RunOptions{})
+	var runtimeErr *RuntimeError
+	if !errors.As(err, &runtimeErr) || errors.Is(err, ErrSuspensionLimit) {
+		t.Fatalf("got %v, want a RuntimeError without suspension-limit classification", err)
 	}
 }
 
@@ -150,6 +167,9 @@ func TestMaxSuspensionsEnforcedReplAndReset(t *testing.T) {
 	var rtErr *RuntimeError
 	if !errors.As(err, &rtErr) || !strings.Contains(rtErr.Error(), "suspension limit 3 exceeded") {
 		t.Fatalf("over-budget FeedRun err = %v, want suspension limit 3 exceeded", err)
+	}
+	if !errors.Is(err, ErrSuspensionLimit) {
+		t.Fatalf("err = %v, want ErrSuspensionLimit", err)
 	}
 	if calls != 3 {
 		t.Fatalf("calls = %d, want 3", calls)

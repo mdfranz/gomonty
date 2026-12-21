@@ -104,6 +104,7 @@ impl TypingFailure {
 #[derive(Debug)]
 enum FfiError {
     Exception(MontyException),
+    SuspensionLimit(MontyException),
     Typing(TypingFailure),
     Api(String),
 }
@@ -436,9 +437,20 @@ fn panic_summary() -> WireErrorSummary {
 }
 
 impl FfiError {
+    fn classify_suspension_limit(self) -> Self {
+        match self {
+            Self::Exception(error) => Self::SuspensionLimit(error),
+            other => other,
+        }
+    }
+
     fn summary(&self) -> WireErrorSummary {
         match self {
             Self::Exception(error) => WireErrorSummary::from_exception(error),
+            Self::SuspensionLimit(error) => WireErrorSummary {
+                kind: "suspension_limit".to_owned(),
+                ..WireErrorSummary::from_exception(error)
+            },
             Self::Typing(failure) => WireErrorSummary {
                 version: wire::WIRE_VERSION,
                 kind: "typing".to_owned(),
@@ -460,7 +472,7 @@ impl FfiError {
 
     fn display(&self, format: &str, color: bool) -> Result<String, String> {
         match self {
-            Self::Exception(error) => match format {
+            Self::Exception(error) | Self::SuspensionLimit(error) => match format {
                 "traceback" => Ok(error.to_string()),
                 "type-msg" => Ok(error.summary()),
                 "msg" => Ok(error.message().unwrap_or_default().to_owned()),
@@ -919,7 +931,7 @@ fn finish_run_step(
         suspensions_seen = suspensions_seen.saturating_add(1);
         if suspensions_seen > limit {
             let err = abort_run_progress(progress, suspension_limit_exceeded(limit), &mut prints);
-            return Err((err, prints.into_string()));
+            return Err((err.classify_suspension_limit(), prints.into_string()));
         }
     }
     Ok((
@@ -949,7 +961,7 @@ fn finish_repl_step(
             let (err, repl) =
                 abort_repl_progress(progress, suspension_limit_exceeded(limit), &mut prints);
             return Err((
-                err,
+                err.classify_suspension_limit(),
                 Some(wrap_repl_handle(
                     &script_name,
                     StoredRepl {

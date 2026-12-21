@@ -743,3 +743,31 @@ func TestCompileTypingErrorTelemetry(t *testing.T) {
 		t.Errorf("exception type = %q, want TypingError", got)
 	}
 }
+
+func TestSuspensionLimitTelemetry(t *testing.T) {
+	runner, err := monty.New("ext() + ext()", monty.CompileOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	handler, recorder := newTestHandler()
+	_, err = runner.Run(t.Context(), monty.RunOptions{
+		Limits:    &monty.ResourceLimits{MaxSuspensions: 1},
+		Telemetry: handler,
+		Functions: map[string]monty.ExternalFunction{
+			"ext": func(context.Context, monty.Call) (monty.Result, error) {
+				return monty.Return(monty.Int(1)), nil
+			},
+		},
+	})
+	if !errors.Is(err, monty.ErrSuspensionLimit) {
+		t.Fatalf("Run returned %v, want ErrSuspensionLimit", err)
+	}
+	span := findSpan(recorder.Ended(), "monty.run")
+	if span == nil {
+		t.Fatal("missing monty.run span")
+	}
+	if got, _ := attrValue(span, "monty.resource_limit"); got != "suspensions" {
+		t.Errorf("monty.resource_limit = %q, want suspensions", got)
+	}
+}

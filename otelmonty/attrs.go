@@ -33,6 +33,7 @@ const (
 	attrOutput                = "monty.output"
 	attrOutputTruncated       = "monty.output_truncated"
 	attrExceptionType         = "monty.exception_type"
+	attrResourceLimit         = "monty.resource_limit"
 	attrErrorMessage          = "monty.error_message"
 	attrErrorMessageTruncated = "monty.error_message_truncated"
 	attrPrintText             = "monty.text"
