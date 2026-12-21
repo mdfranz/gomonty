@@ -181,3 +181,9 @@ func (s slogCallbackSpan) End(result Result, err error, output TruncatedPayload)
 	}
 	s.logger.Info("monty callback returned", attrs...)
 }
+
+// RecordCompileError implements CompileErrorRecorder.
+func (h SlogHandler) RecordCompileError(ctx context.Context, info CompileErrorInfo) {
+	attrs := []any{"script", info.ScriptName, "error_type", info.ErrorType}
+	h.logger().ErrorContext(ctx, "monty compile failed", appendPayloadAttrs(attrs, "error", info.Message)...)
+}

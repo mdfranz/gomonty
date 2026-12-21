@@ -275,3 +275,19 @@ func TestSlogHandlerTimingPrecision(t *testing.T) {
 		})
 	}
 }
+
+func TestSlogCompileFailure(t *testing.T) {
+	handler, buf := newTestSlogHandler(t)
+	opts := monty.CompileOptions{Telemetry: handler}
+	_, err := monty.New("1", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if buf.Len() != 0 {
+		t.Fatalf("successful compile logged %q", buf)
+	}
+	_, err = monty.New("if :", opts)
+	if err == nil || !strings.Contains(buf.String(), "error_type=SyntaxError") || strings.Contains(buf.String(), "error=") {
+		t.Fatalf("compile error %v logged %q", err, buf)
+	}
+}

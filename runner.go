@@ -95,8 +95,15 @@ type progressBase struct {
 
 // New compiles Monty code into a reusable runner.
 func New(code string, opts CompileOptions) (*Runner, error) {
+	return NewWithContext(context.Background(), code, opts)
+}
+
+// NewWithContext compiles code like [New], using ctx for compile error telemetry.
+// The context does not cancel compilation.
+func NewWithContext(ctx context.Context, code string, opts CompileOptions) (*Runner, error) {
 	handle, err := backendOrDefault(opts.Backend).NewRunner(code, opts)
 	if err != nil {
+		recordCompileError(ctx, opts, err)
 		return nil, err
 	}
 	return &Runner{

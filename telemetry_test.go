@@ -637,3 +637,21 @@ func TestTelemetryPrintOptions(t *testing.T) {
 		})
 	}
 }
+
+func (h panickingHandler) RecordCompileError(context.Context, monty.CompileErrorInfo) {
+	if h.panicIn == "RecordCompileError" {
+		panic("boom: RecordCompileError")
+	}
+}
+
+func TestCompileTelemetryPanicPreservesSyntaxError(t *testing.T) {
+	var recovered any
+	_, err := monty.New("if :", monty.CompileOptions{
+		Telemetry:        panickingHandler{panicIn: "RecordCompileError"},
+		TelemetryOptions: monty.TelemetryOptions{PanicHandler: func(v any) { recovered = v }},
+	})
+	var syntax *monty.SyntaxError
+	if !errors.As(err, &syntax) || recovered != "boom: RecordCompileError" {
+		t.Fatalf("compile returned %v, recovered %v", err, recovered)
+	}
+}

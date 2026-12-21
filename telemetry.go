@@ -2,6 +2,7 @@ package monty
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -40,6 +41,21 @@ type TelemetryHandler interface {
 	// TelemetryOptions.RecordPrint is true; text is capped by
 	// TelemetryOptions.MaxAttributeBytes at a UTF-8 boundary.
 	RecordPrint(ctx context.Context, text string)
+}
+
+// CompileErrorRecorder is an optional extension of [TelemetryHandler].
+// [New] and [NewWithContext] report only failed compilations.
+type CompileErrorRecorder interface {
+	RecordCompileError(context.Context, CompileErrorInfo)
+}
+
+// CompileErrorInfo describes a failed compilation without exposing source by default.
+type CompileErrorInfo struct {
+	ScriptName string
+	// ErrorType is SyntaxError, TypingError or CompileError for other failures.
+	ErrorType string
+	// Message is empty unless RecordCompileErrors is enabled.
+	Message TruncatedPayload
 }
 
 // ExecutionSpan represents the root span started by
@@ -147,6 +163,10 @@ type WaitInfo struct {
 
 // TelemetryOptions configures a [TelemetryHandler]'s behavior.
 type TelemetryOptions struct {
+	// RecordCompileErrors includes compiler messages, which may contain source
+	// text, up to MaxAttributeBytes. Error types are always reported.
+	RecordCompileErrors bool
+
 	// PanicHandler, if non-nil, is called with the recovered value whenever
 	// a TelemetryHandler method panics. A panicking handler never disrupts
 	// script execution or alters a callback's return value regardless of
@@ -310,6 +330,29 @@ func safeTelemetryCall(panicHandler func(recovered any), f func()) {
 		}
 	}()
 	f()
+}
+
+func recordCompileError(ctx context.Context, opts CompileOptions, err error) {
+	recorder, ok := opts.Telemetry.(CompileErrorRecorder)
+	if !ok {
+		return
+	}
+	safeTelemetryCall(opts.TelemetryOptions.PanicHandler, func() {
+		kind := "CompileError"
+		var syntax *SyntaxError
+		var typing *TypingError
+		switch {
+		case errors.As(err, &syntax):
+			kind = "SyntaxError"
+		case errors.As(err, &typing):
+			kind = "TypingError"
+		}
+		recorder.RecordCompileError(ctx, CompileErrorInfo{
+			ScriptName: opts.ScriptName,
+			ErrorType:  kind,
+			Message:    truncatedPayload(opts.TelemetryOptions.RecordCompileErrors, err.Error, opts.TelemetryOptions.MaxAttributeBytes),
+		})
+	})
 }
 
 func startExecutionSpan(ctx context.Context, telemetry TelemetryHandler, info ExecutionInfo, opts TelemetryOptions) (context.Context, ExecutionSpan) {

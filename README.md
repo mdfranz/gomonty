@@ -33,6 +33,8 @@ Dumps are not portable across releases that change the pinned Monty. Every dump 
 
 `LoadRepl` restores an idle REPL from `Repl.Dump` (globals and function definitions come back; pass host callbacks again with each `FeedRun`), and `Repl.Reset` empties a REPL in place. A dump is only loadable by the kind of backend that wrote it: a native dump cannot be loaded by a remote worker, or the other way round.
 
+To trace compilation failures under a parent span, use `monty.NewWithContext(ctx, code, monty.CompileOptions{Telemetry: handler})`. The OpenTelemetry handler emits a `monty.compile` span only on failure. Both it and `SlogHandler` report the error type by default. Set `TelemetryOptions.RecordCompileErrors` on the compile options to include the size-limited message, which may contain source text.
+
 **Unreleased telemetry change:** Python `print()` output is now excluded from telemetry by default. Set `TelemetryOptions{RecordPrint: true}` to keep print events in `SlogHandler` or `otelmonty`. Captured telemetry chunks are capped by `MaxAttributeBytes` (4096 bytes by default) at a UTF-8 boundary; ordinary `RunOptions.Print` and `FeedOptions.Print` callbacks still receive the full output.
 
 I know of no other breaking changes. The module path differs from the original (`github.com/ewhauser/gomonty`), so switching between the two means changing import paths.

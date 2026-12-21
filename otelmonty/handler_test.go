@@ -9,6 +9,7 @@ import (
 	monty "github.com/mdfranz/gomonty"
 	"github.com/mdfranz/gomonty/otelmonty"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
@@ -659,5 +660,46 @@ func TestHandlerRemoteFeedRunNestsUnderCallerSpanAndPropagatesContext(t *testing
 	}
 	if v := attrs["monty.worker.session_duration_ms"]; v.AsFloat64() != 5 {
 		t.Errorf("monty.worker.session_duration_ms = %v, want 5", v.Emit())
+	}
+}
+
+func TestCompileErrorTelemetry(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		record bool
+		want   string
+	}{{"private", false, ""}, {"capped", true, "Syntax"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler, recorder := newTestHandler()
+			ctx, parent := handler.Tracer.Start(t.Context(), "parent")
+			defer parent.End()
+			_, err := monty.NewWithContext(ctx, "if :", monty.CompileOptions{
+				ScriptName: "bad.py", Telemetry: handler,
+				TelemetryOptions: monty.TelemetryOptions{RecordCompileErrors: tc.record, MaxAttributeBytes: 6},
+			})
+			var syntax *monty.SyntaxError
+			if !errors.As(err, &syntax) {
+				t.Fatalf("compile error = %v", err)
+			}
+			spans := recorder.Ended()
+			if len(spans) != 1 || spans[0].Name() != "monty.compile" {
+				t.Fatalf("unexpected spans: %v", spans)
+			}
+			span := spans[0]
+			if span.Parent().SpanID() != parent.SpanContext().SpanID() {
+				t.Error("lost parent span")
+			}
+			if status := span.Status(); status.Code != codes.Error || status.Description != tc.want {
+				t.Errorf("status = %+v", status)
+			}
+			if len(span.Events()) != 0 {
+				t.Error("unexpected exception event")
+			}
+			for key, want := range map[string]string{"error.type": "SyntaxError", "monty.script_name": "bad.py"} {
+				if got, _ := attrValue(span, key); got != want {
+					t.Errorf("%s = %q, want %q", key, got, want)
+				}
+			}
+		})
 	}
 }

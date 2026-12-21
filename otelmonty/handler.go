@@ -7,6 +7,7 @@ import (
 	monty "github.com/mdfranz/gomonty"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -100,4 +101,14 @@ func (h Handler) RecordPrint(ctx context.Context, text string) {
 		return
 	}
 	span.AddEvent("monty.print", trace.WithAttributes(attribute.String(attrPrintText, text)))
+}
+
+// RecordCompileError implements monty.CompileErrorRecorder.
+func (h Handler) RecordCompileError(ctx context.Context, info monty.CompileErrorInfo) {
+	_, span := h.tracer().Start(ctx, "monty.compile", trace.WithAttributes(
+		attribute.String(attrScriptName, info.ScriptName),
+		attribute.String("error.type", info.ErrorType),
+	))
+	span.SetStatus(codes.Error, info.Message.Text)
+	span.End()
 }
