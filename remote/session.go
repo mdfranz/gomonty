@@ -45,6 +45,11 @@ type session struct {
 	configure *montyv1.Configure
 
 	closeOnce sync.Once
+	// suspensions counts the pauses of this session, across feeds, up to
+	// maxSuspensions. The protocol leaves enforcing that budget to the client.
+	suspensions    uint64
+	maxSuspensions uint64
+
 	// dead is set once the stream can no longer be used.
 	dead error
 }

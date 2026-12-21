@@ -208,7 +208,7 @@ func (b *Backend) LoadProgress([]byte) monty.Step {
 // NewRepl opens a session and configures it. It fails if the worker cannot be
 // reached or refuses the session.
 func (b *Backend) NewRepl(opts monty.ReplOptions) (monty.ReplHandle, error) {
-	return b.open(opts, nil)
+	return b.open(opts, nil, 0)
 }
 
 var _ monty.ReplLoader = (*Backend)(nil)
@@ -218,16 +218,16 @@ var _ monty.ReplLoader = (*Backend)(nil)
 // on a worker running a compatible Monty. A dump written by the native library
 // is refused here.
 func (b *Backend) LoadRepl(data []byte, opts monty.ReplOptions) (monty.ReplHandle, error) {
-	state, err := openDump(data)
+	state, suspensions, err := openDump(data)
 	if err != nil {
 		return nil, err
 	}
-	return b.open(opts, &montyv1.Load{State: state})
+	return b.open(opts, &montyv1.Load{State: state}, suspensions)
 }
 
 // open starts a session. With load set, the session is restored from it instead
-// of starting empty.
-func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load) (monty.ReplHandle, error) {
+// of starting empty, having already paused suspensions times.
+func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load, suspensions uint64) (monty.ReplHandle, error) {
 	// Check the options before connecting, so a bad one costs no connection.
 	configure, err := b.configure(opts)
 	if err != nil {
@@ -262,6 +262,8 @@ func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load) (monty.ReplHa
 	sess := newSession(stream, cancel)
 
 	sess.configure = configure
+	sess.suspensions = suspensions
+	sess.maxSuspensions = maxSuspensions(configure)
 	request := proto.Clone(configure).(*montyv1.Configure)
 	if load != nil {
 		request.First = &montyv1.Configure_Load{Load: load}
@@ -290,6 +292,10 @@ func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load) (monty.ReplHa
 		if restored := t.end.GetRestoredScriptName(); restored != "" {
 			name = restored
 		}
+		// A restored session keeps the budget it was dumped with.
+		if limit := t.end.GetMaxSuspensions(); load != nil && limit > 0 {
+			sess.maxSuspensions = limit
+		}
 		return newReplHandle(sess, name), nil
 	case *montyv1.WorkerEvent_SessionRefused:
 		sess.close()
@@ -305,6 +311,18 @@ func (b *Backend) open(opts monty.ReplOptions, load *montyv1.Load) (monty.ReplHa
 		}
 		return nil, fmt.Errorf("remote: unexpected reply to Configure: %T", k)
 	}
+}
+
+// defaultMaxSuspensions is the budget when none is set, as for the native
+// library.
+const defaultMaxSuspensions = 1000
+
+// maxSuspensions is the suspension budget the configuration asks for.
+func maxSuspensions(c *montyv1.Configure) uint64 {
+	if limit := c.GetLimits().GetMaxSuspensions(); limit > 0 {
+		return limit
+	}
+	return defaultMaxSuspensions
 }
 
 // limitsToProto maps resource limits. MaxDuration is a per-run limit locally,
@@ -374,7 +392,7 @@ func (h *replHandle) Dump() ([]byte, error) {
 	}
 	switch k := t.end.GetKind().(type) {
 	case *montyv1.WorkerEvent_DumpResult:
-		return sealDump(k.DumpResult.GetState()), nil
+		return sealDump(k.DumpResult.GetState(), h.sess.suspensions), nil
 	case *montyv1.WorkerEvent_Error:
 		return nil, pythonError(k.Error.GetException())
 	default:
@@ -419,6 +437,8 @@ func (h *replHandle) Reset(ctx context.Context) (monty.ReplHandle, error) {
 		h.sess.fail(fmt.Errorf("remote: unexpected reply to Configure after Reset: %T", k))
 		return nil, h.sess.dead
 	}
+	h.sess.suspensions = 0
+	h.sess.maxSuspensions = maxSuspensions(h.sess.configure)
 	h.consumed.Store(true)
 	return newReplHandle(h.sess, h.scriptName), nil
 }
@@ -444,6 +464,17 @@ func (h *replHandle) FeedStart(ctx context.Context, code string, opts monty.Feed
 // for another feed after every outcome except a fatal one, which call has
 // already handled.
 func (h *replHandle) stepFor(ctx context.Context, t turn) monty.Step {
+	switch t.end.GetKind().(type) {
+	case *montyv1.WorkerEvent_FunctionCall, *montyv1.WorkerEvent_OsCall,
+		*montyv1.WorkerEvent_NameLookup, *montyv1.WorkerEvent_ResolveFutures:
+		// Every pause counts, including those the backend answers itself.
+		h.sess.suspensions++
+		if limit := h.sess.maxSuspensions; h.sess.suspensions > limit {
+			message := fmt.Sprintf("suspension limit %d exceeded", limit)
+			return h.abortStep(ctx, &montyv1.RaisedException{ExcType: "RuntimeError", Message: &message}, t.prints)
+		}
+	}
+
 	switch k := t.end.GetKind().(type) {
 	case *montyv1.WorkerEvent_Complete:
 		value, err := decodeValue(k.Complete.GetValues(), k.Complete.GetValue())
@@ -490,22 +521,37 @@ func (h *replHandle) proceed(ctx context.Context, req *montyv1.ClientRequest) mo
 	return h.stepFor(ctx, t)
 }
 
-// abort ends a feed that is suspended. The worker raises the exception where
-// the script was waiting, the feed ends in an Error event, and the session
-// stays usable. It returns what the script printed on the way out.
-func (h *replHandle) abort(ctx context.Context, message string) (output, error) {
-	exc := &montyv1.RaisedException{ExcType: "RuntimeError", Message: &message}
+// abortTurn ends a feed that is suspended. The worker raises exc uncatchably
+// where the script was waiting, the feed ends in an Error event, and the session
+// stays usable.
+func (h *replHandle) abortTurn(ctx context.Context, exc *montyv1.RaisedException) (turn, error) {
 	t, err := h.sess.call(ctx, &montyv1.ClientRequest{Kind: &montyv1.ClientRequest_AbortFeed{
 		AbortFeed: &montyv1.AbortFeed{Exception: exc},
 	}})
 	if err != nil {
-		return output{}, err
+		return turn{}, err
 	}
 	if _, ok := t.end.GetKind().(*montyv1.WorkerEvent_Error); !ok {
 		h.sess.fail(fmt.Errorf("remote: unexpected reply to AbortFeed: %T", t.end.GetKind()))
-		return output{}, h.sess.dead
+		return turn{}, h.sess.dead
 	}
-	return t.prints, nil
+	return t, nil
+}
+
+// abort is abortTurn with a RuntimeError, for a caller that reports its own
+// error. It returns what the script printed on the way out.
+func (h *replHandle) abort(ctx context.Context, message string) (output, error) {
+	t, err := h.abortTurn(ctx, &montyv1.RaisedException{ExcType: "RuntimeError", Message: &message})
+	return t.prints, err
+}
+
+// abortStep aborts the feed and reports the exception that ended it.
+func (h *replHandle) abortStep(ctx context.Context, exc *montyv1.RaisedException, prints output) monty.Step {
+	t, err := h.abortTurn(ctx, exc)
+	if err != nil {
+		return prints.step(monty.Step{Err: err})
+	}
+	return prints.plus(t.prints).step(monty.Step{Err: pythonError(t.end.GetError().GetException()), Repl: h})
 }
 
 // abortFeedWith gives up on a suspended feed because of cause, and reports
