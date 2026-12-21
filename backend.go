@@ -92,7 +92,7 @@ type ProgressHandle interface {
 
 // ProgressAborter is implemented by a ProgressHandle that can terminate a
 // paused execution with an uncatchable exception.
-// Only the native FFI backend currently implements this interface. For other
+// The native FFI and remote backends implement this interface. For other
 // backends, the snapshot Abort methods close the paused handle, attempt to
 // restore any REPL owner and return a synthetic error beginning with
 // "monty backend aborted execution" instead of injecting the exception.

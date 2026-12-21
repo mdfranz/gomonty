@@ -433,9 +433,8 @@ type ResourceLimits struct {
 	// Only restore trusted dumps. A modified dump can reset the count to zero
 	// and bypass the cumulative limit.
 	//
-	// Out-of-process remote workers do not enforce this limit yet: the value is
-	// only forwarded in Configure, and the client is expected to enforce it
-	// (tracked in #135).
+	// For remote workers the protocol leaves enforcement to the client: the
+	// remote backend counts and aborts in the same way.
 	MaxSuspensions int
 }
 

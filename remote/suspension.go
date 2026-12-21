@@ -51,7 +51,15 @@ type suspension struct {
 	name string
 }
 
-var _ monty.ProgressHandle = (*suspension)(nil)
+var (
+	_ monty.ProgressHandle  = (*suspension)(nil)
+	_ monty.ProgressAborter = (*suspension)(nil)
+)
+
+// Abort ends the paused snippet with an exception it cannot catch.
+func (s *suspension) Abort(ctx context.Context, exception monty.Exception) monty.Step {
+	return s.repl.abortStep(ctx, &montyv1.RaisedException{ExcType: exception.Type, Message: exception.Arg}, output{})
+}
 
 // Close does nothing: the session belongs to the REPL handle, which outlives
 // this pause.
