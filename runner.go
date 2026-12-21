@@ -502,16 +502,22 @@ func (s *FutureSnapshot) ResumeResults(ctx context.Context, results map[uint32]R
 }
 
 // Abort terminates execution uncatchably at this paused snapshot and restores any REPL owner.
+// Print output produced while aborting is discarded. See [ProgressAborter]
+// for backend support and fallback behavior.
 func (s *Snapshot) Abort(ctx context.Context, exception Exception) error {
 	return s.progressBase.abort(ctx, exception, nil, printTelemetry{})
 }
 
 // Abort terminates execution uncatchably at this paused lookup and restores any REPL owner.
+// Print output produced while aborting is discarded. See [ProgressAborter]
+// for backend support and fallback behavior.
 func (s *NameLookupSnapshot) Abort(ctx context.Context, exception Exception) error {
 	return s.progressBase.abort(ctx, exception, nil, printTelemetry{})
 }
 
 // Abort terminates execution uncatchably at this paused future snapshot and restores any REPL owner.
+// Print output produced while aborting is discarded. See [ProgressAborter]
+// for backend support and fallback behavior.
 func (s *FutureSnapshot) Abort(ctx context.Context, exception Exception) error {
 	return s.progressBase.abort(ctx, exception, nil, printTelemetry{})
 }
