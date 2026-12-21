@@ -91,6 +91,19 @@ type progressBase struct {
 	state      *progressState
 	scriptName string
 	isRepl     bool
+
+	callbackContext func(context.Context) context.Context
+}
+
+// CallbackContext returns ctx with whatever the backend knows about this pause
+// added to it, such as a remote worker's trace context. FeedRun and Run already
+// pass such a context to host callbacks; callers answering a snapshot
+// themselves can use it for that work.
+func (b *progressBase) CallbackContext(ctx context.Context) context.Context {
+	if b.callbackContext == nil {
+		return ctx
+	}
+	return b.callbackContext(ctx)
 }
 
 // New compiles Monty code into a reusable runner.
@@ -775,6 +788,8 @@ func progressFromStep(st Step, owner *replState) (Progress, error) {
 		state:      state,
 		scriptName: desc.ScriptName,
 		isRepl:     desc.IsRepl,
+
+		callbackContext: desc.CallbackContext,
 	}
 
 	switch desc.Kind {

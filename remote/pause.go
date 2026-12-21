@@ -12,7 +12,8 @@ import (
 
 // pause hands a suspension to the host layer as a Step. The host layer's
 // dispatch loop answers it through the suspension and carries on.
-func (h *replHandle) pause(s *suspension, desc monty.ProgressDesc, prints output) monty.Step {
+func (h *replHandle) pause(s *suspension, desc monty.ProgressDesc, traceparent *string, prints output) monty.Step {
+	desc.CallbackContext = remoteParent(traceparent)
 	desc.ScriptName = h.scriptName
 	desc.IsRepl = true
 	return prints.step(monty.Step{Progress: s, Desc: desc})
@@ -32,7 +33,7 @@ func pickAll(values []monty.Value, indexes []uint32) ([]monty.Value, error) {
 }
 
 // pauseOnCall is a call to a host function.
-func (h *replHandle) pauseOnCall(ctx context.Context, call *montyv1.FunctionCall, prints output) monty.Step {
+func (h *replHandle) pauseOnCall(ctx context.Context, call *montyv1.FunctionCall, traceparent *string, prints output) monty.Step {
 	if call.GetObjectId() != nil {
 		// A method on a host object. gomonty has no way to route one yet (#57).
 		return h.abortFeed(ctx, "a method call on a host object", prints)
@@ -61,12 +62,12 @@ func (h *replHandle) pauseOnCall(ctx context.Context, call *montyv1.FunctionCall
 		Args:         args,
 		Kwargs:       kwargs,
 		CallID:       call.GetCallId(),
-	}, prints)
+	}, traceparent, prints)
 }
 
 // pauseOnOS is an OS call. Most are passed to the host's OS handler under the
 // names and arguments the native library uses; some the backend answers itself.
-func (h *replHandle) pauseOnOS(ctx context.Context, call *montyv1.OsCall, prints output) monty.Step {
+func (h *replHandle) pauseOnOS(ctx context.Context, call *montyv1.OsCall, traceparent *string, prints output) monty.Step {
 	values, err := decodeArena(call.GetValues())
 	if err != nil {
 		return h.abortFeedWith(ctx, err, "the remote backend could not read the OS call", prints)
@@ -93,7 +94,7 @@ func (h *replHandle) pauseOnOS(ctx context.Context, call *montyv1.OsCall, prints
 		Kwargs:       plan.kwargs,
 		CallID:       call.GetCallId(),
 		IsOSFunction: true,
-	}, prints)
+	}, traceparent, prints)
 }
 
 // answerLocally answers an OS call without asking the host, then carries on
@@ -141,7 +142,7 @@ func sleep(ctx context.Context, d time.Duration) error {
 }
 
 // pauseOnName is a name the sandbox wants from the host.
-func (h *replHandle) pauseOnName(ctx context.Context, lookup *montyv1.NameLookup, prints output) monty.Step {
+func (h *replHandle) pauseOnName(ctx context.Context, lookup *montyv1.NameLookup, traceparent *string, prints output) monty.Step {
 	if lookup.GetObjectId() != nil {
 		return h.abortFeed(ctx, "an attribute of a host object", prints)
 	}
@@ -149,14 +150,14 @@ func (h *replHandle) pauseOnName(ctx context.Context, lookup *montyv1.NameLookup
 	return h.pause(&suspension{repl: h, kind: pausedOnName, name: name}, monty.ProgressDesc{
 		Kind:         monty.ProgressNameLookup,
 		VariableName: name,
-	}, prints)
+	}, traceparent, prints)
 }
 
 // pauseOnFutures is every sandbox task blocked on host futures.
-func (h *replHandle) pauseOnFutures(f *montyv1.ResolveFutures, prints output) monty.Step {
+func (h *replHandle) pauseOnFutures(f *montyv1.ResolveFutures, traceparent *string, prints output) monty.Step {
 	ids := append([]uint32(nil), f.GetPendingCallIds()...)
 	return h.pause(&suspension{repl: h, kind: pausedOnFutures, name: fmt.Sprintf("futures %v", ids)}, monty.ProgressDesc{
 		Kind:           monty.ProgressFuture,
 		PendingCallIDs: ids,
-	}, prints)
+	}, traceparent, prints)
 }

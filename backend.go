@@ -247,6 +247,11 @@ type ProgressDesc struct {
 
 	// ProgressComplete
 	Output Value
+
+	// CallbackContext, when set, adds what the backend knows about this pause
+	// (such as the sender's trace context) to the context the host answers it
+	// with. It must keep the parent's cancellation, deadline and values.
+	CallbackContext func(context.Context) context.Context
 }
 
 // backendOrDefault returns b, or the native-library backend when b is nil.

@@ -73,7 +73,7 @@ func dispatchLoop(ctx context.Context, progress Progress, cfg dispatchConfig) (V
 			progress = next
 		case *FutureSnapshot:
 			waitStart := time.Now()
-			results, err := waitForFutureResults(ctx, current.PendingCallIDs(), waiters, cfg)
+			results, err := waitForFutureResults(current.CallbackContext(ctx), current.PendingCallIDs(), waiters, cfg)
 			timing.wait += time.Since(waitStart)
 			if err != nil {
 				return Value{}, restoreProgressOwner(current, err), timing
@@ -95,6 +95,7 @@ func dispatchLoop(ctx context.Context, progress Progress, cfg dispatchConfig) (V
 }
 
 func dispatchSnapshot(ctx context.Context, snapshot *Snapshot, cfg dispatchConfig) (Result, error) {
+	ctx = snapshot.CallbackContext(ctx)
 	if snapshot.IsOSFunction && isSystemSleep(snapshot.FunctionName) {
 		return dispatchSystemSleep(ctx, snapshot, cfg)
 	}

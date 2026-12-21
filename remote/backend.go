@@ -34,7 +34,9 @@ import (
 //
 // When a context passed to FeedRun, FeedStart, or Reset carries an active
 // OpenTelemetry span context, outbound gRPC requests include a W3C traceparent
-// header so the worker can join the trace.
+// header so the worker can join the trace. A traceparent the worker sends with a
+// suspension becomes the remote parent span of the context that the host
+// function, OS handler or future answering it receives.
 //
 // A call's context bounds it: if the context ends while a feed is waiting on the
 // worker, the call returns the context's error and the session is closed,
@@ -462,13 +464,13 @@ func (h *replHandle) stepFor(ctx context.Context, t turn) monty.Step {
 	case *montyv1.WorkerEvent_TypingError:
 		return t.prints.step(monty.Step{Err: &TypingError{Diagnostics: k.TypingError.GetDiagnostics()}, Repl: h})
 	case *montyv1.WorkerEvent_FunctionCall:
-		return h.pauseOnCall(ctx, k.FunctionCall, t.prints)
+		return h.pauseOnCall(ctx, k.FunctionCall, t.end.Traceparent, t.prints)
 	case *montyv1.WorkerEvent_OsCall:
-		return h.pauseOnOS(ctx, k.OsCall, t.prints)
+		return h.pauseOnOS(ctx, k.OsCall, t.end.Traceparent, t.prints)
 	case *montyv1.WorkerEvent_NameLookup:
-		return h.pauseOnName(ctx, k.NameLookup, t.prints)
+		return h.pauseOnName(ctx, k.NameLookup, t.end.Traceparent, t.prints)
 	case *montyv1.WorkerEvent_ResolveFutures:
-		return h.pauseOnFutures(k.ResolveFutures, t.prints)
+		return h.pauseOnFutures(k.ResolveFutures, t.end.Traceparent, t.prints)
 	case *montyv1.WorkerEvent_StreamedCalls:
 		// Only sent to a client that asked for them, which this one does not.
 		return h.abortFeed(ctx, "a streamed host call", t.prints)
