@@ -229,3 +229,32 @@ func TestDecimalRoundTripThroughRunner(t *testing.T) {
 		t.Fatalf("Run() = %#v, want Decimal(2.40)", got)
 	}
 }
+
+func TestRelativeImportsInHostPackage(t *testing.T) {
+	files := map[string]ModuleFile{
+		"pkg":        {Path: "/pkg/__init__.py"},
+		"pkg.sub":    {Path: "/pkg/sub.py", Source: "from . import helper\nfrom .helper import x\nvalue = helper.x + x\n"},
+		"pkg.helper": {Path: "/pkg/helper.py", Source: "x = 21\n"},
+	}
+	runner, err := New("import pkg.sub\npkg.sub.value", CompileOptions{})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	value, err := runner.Run(context.Background(), RunOptions{
+		OS: func(_ context.Context, call OSCall) (Result, error) {
+			if call.Function == OSImport {
+				name, _ := stringArg(call.Args, 0)
+				if file, ok := files[name]; ok {
+					return ImportFile(file), nil
+				}
+			}
+			return NotFound(), nil
+		},
+	})
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if got, ok := value.Raw().(int64); !ok || got != 42 {
+		t.Fatalf("value = %s, want 42", value)
+	}
+}

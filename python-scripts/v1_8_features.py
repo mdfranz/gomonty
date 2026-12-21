@@ -1,8 +1,8 @@
 # Runtime features added in Monty v1.7.0 and v1.8.0-beta.4.
 import asyncio
-import bisect
 import io
 import statistics
+import textwrap
 from math import *
 
 from pydantic import TypeAdapter
@@ -63,7 +63,7 @@ assert statistics.mean([1, 2, 3]) == 2
 assert statistics.median([1, 3, 2]) == 2
 assert TypeAdapter(list[int]).validate_python(["1", 2]) == [1, 2]
 
-# `from math import *`, plus a module from the vendored stdlib.
+# `from math import *`, plus textwrap from the vendored CPython stdlib.
 assert floor(1.5) == 1
-assert bisect.bisect([1, 3], 2) == 1
+assert textwrap.dedent("  a\n  b") == "a\nb"
 print("v1.8 features ok")

@@ -16,9 +16,10 @@ import (
 
 // protocolVersion is the wire schema version this client speaks. A worker
 // rejects a session that declares nothing, or a version outside its range.
-// 9 is PROTOCOL_VERSION in monty-proto at the pinned upstream commit (see
-// proto/UPSTREAM); the worker there serves versions 7 to 9.
-const protocolVersion = 9
+// The worker at the pinned upstream commit (see proto/UPSTREAM) serves versions
+// 7 to 9. This client stays on 8, which older workers also accept: declaring 9
+// makes the worker send OsCall.write_bytes_at, which is not handled yet (#144).
+const protocolVersion = 8
 
 // session is one REPL session on one stream. It does not synchronize
 // concurrent turns: the handles that wrap it are used by one goroutine at a
