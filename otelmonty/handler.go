@@ -109,7 +109,7 @@ func (h Handler) RecordCompileError(ctx context.Context, info monty.CompileError
 		attribute.String(attrScriptName, info.ScriptName),
 		attribute.String(attrExceptionType, info.ErrorType),
 	}
-	attrs = appendPayloadAttrs(attrs, "monty.error_message", "monty.error_message_truncated", info.Message)
+	attrs = appendPayloadAttrs(attrs, attrErrorMessage, attrErrorMessageTruncated, info.Message)
 	_, span := h.tracer().Start(ctx, "monty.compile",
 		trace.WithTimestamp(info.StartedAt),
 		trace.WithSpanKind(trace.SpanKindInternal),

@@ -724,3 +724,22 @@ func TestCompileErrorTelemetry(t *testing.T) {
 		})
 	}
 }
+
+func TestCompileTypingErrorTelemetry(t *testing.T) {
+	handler, recorder := newTestHandler()
+	_, err := monty.New("x: int = 'not an int'", monty.CompileOptions{
+		TypeCheck: true,
+		Telemetry: handler,
+	})
+	var typing *monty.TypingError
+	if !errors.As(err, &typing) {
+		t.Fatalf("compile error = %v, want TypingError", err)
+	}
+	spans := recorder.Ended()
+	if len(spans) != 1 || spans[0].Name() != "monty.compile" {
+		t.Fatalf("expected one monty.compile span, got %v", spans)
+	}
+	if got, _ := attrValue(spans[0], "monty.exception_type"); got != "TypingError" {
+		t.Errorf("exception type = %q, want TypingError", got)
+	}
+}
