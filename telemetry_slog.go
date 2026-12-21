@@ -98,6 +98,14 @@ func (h SlogHandler) RecordPrint(ctx context.Context, text string) {
 	h.logger().DebugContext(ctx, "monty print", "text", text)
 }
 
+// RecordCompileError implements CompileErrorHandler.
+func (h SlogHandler) RecordCompileError(ctx context.Context, info CompileErrorInfo) {
+	attrs := []any{"script", info.ScriptName, "error_type", info.ErrorType}
+	attrs = appendDurationAttr(attrs, h.DurationUnit, "duration", time.Since(info.StartedAt))
+	attrs = appendPayloadAttrs(attrs, "error_message", info.Message)
+	h.logger().ErrorContext(ctx, "monty compile failed", attrs...)
+}
+
 type slogWaitSpan struct {
 	logger *slog.Logger
 	info   WaitInfo

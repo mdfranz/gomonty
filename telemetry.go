@@ -2,6 +2,7 @@ package monty
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -13,6 +14,8 @@ import (
 // [Repl.FeedRun]. A nil handler — the default via [RunOptions.Telemetry] /
 // [FeedOptions.Telemetry] — means telemetry is fully disabled: no spans are
 // created and no telemetry-related code runs on the execution path.
+//
+// Implementations may also implement [CompileErrorHandler].
 //
 // Implementations must be safe for concurrent use if the same handler is
 // shared across multiple Runner/Repl instances.
@@ -40,6 +43,42 @@ type TelemetryHandler interface {
 	// TelemetryOptions.RecordPrint is true; text is capped by
 	// TelemetryOptions.MaxAttributeBytes at a UTF-8 boundary.
 	RecordPrint(ctx context.Context, text string)
+}
+
+// CompileErrorHandler is an optional extension of TelemetryHandler for
+// failures returned by New and NewContext.
+type CompileErrorHandler interface {
+	RecordCompileError(ctx context.Context, info CompileErrorInfo)
+}
+
+// CompileErrorInfo describes a failed runner compilation.
+type CompileErrorInfo struct {
+	ScriptName string
+	StartedAt  time.Time
+	ErrorType  string
+	// Message is populated only when TelemetryOptions.RecordErrorMessage is true.
+	Message TruncatedPayload
+}
+
+func recordCompileError(ctx context.Context, handler CompileErrorHandler, started time.Time, opts CompileOptions, err error) {
+	errorType := fmt.Sprintf("%T", err)
+	var syntax *SyntaxError
+	var typing *TypingError
+	switch {
+	case errors.As(err, &syntax):
+		errorType = "SyntaxError"
+	case errors.As(err, &typing):
+		errorType = "TypingError"
+	}
+	info := CompileErrorInfo{
+		ScriptName: opts.ScriptName,
+		StartedAt:  started,
+		ErrorType:  errorType,
+		Message:    truncatedPayload(opts.TelemetryOptions.RecordErrorMessage, err.Error, opts.TelemetryOptions.MaxAttributeBytes),
+	}
+	safeTelemetryCall(opts.TelemetryOptions.PanicHandler, func() {
+		handler.RecordCompileError(ctx, info)
+	})
 }
 
 // ExecutionSpan represents the root span started by
@@ -168,6 +207,10 @@ type TelemetryOptions struct {
 	// dispatch/resume chunk is capped by MaxAttributeBytes. This does not
 	// affect RunOptions.Print or FeedOptions.Print, which receive full output.
 	RecordPrint bool
+
+	// RecordErrorMessage enables size-limited compile error messages.
+	RecordErrorMessage bool
+
 	// MaxAttributeBytes caps every rendered payload and captured print chunk
 	// at this many bytes, truncating at a valid UTF-8 boundary. Argument and
 	// result payloads also set TruncatedPayload.Truncated when exceeded;

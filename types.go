@@ -446,6 +446,11 @@ type CompileOptions struct {
 	TypeCheck      bool
 	TypeCheckStubs string
 
+	// Telemetry receives compile failures if it implements CompileErrorHandler.
+	Telemetry TelemetryHandler
+	// TelemetryOptions controls compile error message recording and panic handling.
+	TelemetryOptions TelemetryOptions
+
 	// Backend selects what runs the interpreter; nil means the native library.
 	// The Backend API is experimental; see Backend.
 	Backend Backend
