@@ -11,6 +11,7 @@ import (
 
 	monty "github.com/mdfranz/gomonty"
 	montyv1 "github.com/mdfranz/gomonty/remote/internal/montyv1"
+	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -282,4 +283,21 @@ func traceParent(ctx context.Context) *string {
 	}
 	tp := fmt.Sprintf("00-%s-%s-%s", sc.TraceID(), sc.SpanID(), sc.TraceFlags())
 	return &tp
+}
+
+// remoteParent turns a W3C traceparent received from the worker into a function
+// that makes it the parent span of a context. It returns nil when the header is
+// absent or malformed, which the protocol says to ignore.
+func remoteParent(header *string) func(context.Context) context.Context {
+	if header == nil {
+		return nil
+	}
+	carrier := propagation.MapCarrier{"traceparent": *header}
+	sc := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(context.Background(), carrier))
+	if !sc.IsValid() {
+		return nil
+	}
+	return func(ctx context.Context) context.Context {
+		return trace.ContextWithRemoteSpanContext(ctx, sc)
+	}
 }

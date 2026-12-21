@@ -109,6 +109,7 @@ Errors returned from remote calls use standard `errors.As` / `errors.Is` inspect
 `remote` integrates automatically with OpenTelemetry (`otelmonty`) and Go `context.Context`:
 
 - **`traceparent` propagation:** whenever a context passed to `FeedRun`, `FeedStart`, or `Reset` holds an active `trace.SpanContext`, `remote` attaches a W3C `traceparent` header (`00-<trace-id>-<span-id>-<flags>`) to outbound `ClientRequest` messages (`Configure` on reset, `Feed`, `ResumeCall`, `Reset`, etc.). Workers and relays that read `ClientRequest.traceparent` join the caller's distributed trace as children of `monty.feed` (or the caller's span if `otelmonty` is not attached).
+- **Inbound `traceparent`:** a worker or relay may send a `traceparent` with a suspension. A valid one becomes the remote parent span of the context passed to the host function, OS handler or future that answers it, keeping the caller's cancellation and deadline. Absent or malformed values are ignored. Code that answers snapshots itself can get the same context from `CallbackContext(ctx)`.
 - **Worker timing attributes:** when a worker reports execution timing and session ID on turn-ending events, `remote` feeds `monty.WorkerStats` to `monty.WorkerStatsSinkFromContext`, so `otelmonty.Handler` records `monty.worker.feed_duration_ms`, `monty.worker.session_duration_ms`, and `monty.worker.session_id` on the `monty.feed` span.
 
 Note that `monty.NewRepl` does not accept a `context.Context`, so the initial `Configure` call carries no `traceparent`.

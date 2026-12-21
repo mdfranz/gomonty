@@ -194,3 +194,104 @@ func TestTraceParentPropagatedFromSpanContext(t *testing.T) {
 		t.Errorf("host span = %+v, want host.ping under parent %s", ended[0].Name, sc.SpanID())
 	}
 }
+
+// A traceparent on a suspension parents the host's work answering it; an absent
+// or malformed one leaves the caller's span in place.
+func TestInboundTraceparent(t *testing.T) {
+	const (
+		callerTrace = "11111111111111111111111111111111"
+		workerTrace = "4bf92f3577b34da6a3ce929d0e0e4736"
+		workerSpan  = "00f067aa0ba902b7"
+	)
+	traceID, _ := trace.TraceIDFromHex(callerTrace)
+	spanID, _ := trace.SpanIDFromHex("2222222222222222")
+	caller := trace.NewSpanContext(trace.SpanContextConfig{TraceID: traceID, SpanID: spanID, TraceFlags: trace.FlagsSampled})
+
+	str := func(s string) *string { return &s }
+	for name, tc := range map[string]struct {
+		header *string
+		want   string
+	}{
+		"valid":     {str("00-" + workerTrace + "-" + workerSpan + "-01"), workerTrace},
+		"absent":    {nil, callerTrace},
+		"malformed": {str("00-nonsense-01"), callerTrace},
+		"zero ids":  {str("00-00000000000000000000000000000000-0000000000000000-01"), callerTrace},
+	} {
+		t.Run(name, func(t *testing.T) {
+			repl := newRepl(t, serve(func(s *fakeworker.Stream, _ int, _ *montyv1.Feed) {
+				send := func(event *montyv1.WorkerEvent) {
+					event.Traceparent = tc.header
+					s.Send(event)
+				}
+				send(fakeworker.CallsHost("later"))
+				if s.RecvResumeCall() == nil {
+					return
+				}
+				send(fakeworker.OS(2, &montyv1.OsCall{Call: &montyv1.OsCall_GetEnviron{GetEnviron: &montyv1.Unit{}}}))
+				if s.RecvResumeCall() == nil {
+					return
+				}
+				send(fakeworker.ResolveFutures(1))
+				if s.RecvResumeFutures() == nil {
+					return
+				}
+				s.Send(fakeworker.Complete(0, fakeworker.Int(1)))
+			}))
+
+			var mu sync.Mutex
+			seen := map[string]trace.SpanContext{}
+			record := func(kind string, ctx context.Context) {
+				mu.Lock()
+				defer mu.Unlock()
+				seen[kind] = trace.SpanContextFromContext(ctx)
+				if _, ok := ctx.Deadline(); !ok {
+					t.Errorf("%s context lost the caller's deadline", kind)
+				}
+			}
+			ctx, cancel := context.WithTimeout(trace.ContextWithSpanContext(context.Background(), caller), 5*time.Second)
+			defer cancel()
+			val, err := repl.FeedRun(ctx, "x", monty.FeedOptions{
+				Functions: map[string]monty.ExternalFunction{
+					"later": func(ctx context.Context, _ monty.Call) (monty.Result, error) {
+						record("function", ctx)
+						return monty.Pending(recordingWaiter(func(ctx context.Context) { record("future", ctx) })), nil
+					},
+				},
+				OS: func(ctx context.Context, _ monty.OSCall) (monty.Result, error) {
+					record("os", ctx)
+					return monty.Return(monty.None()), nil
+				},
+			})
+			wantInt(t, val, err, 1)
+
+			mu.Lock()
+			defer mu.Unlock()
+			for _, kind := range []string{"function", "os", "future"} {
+				sc := seen[kind]
+				if got := sc.TraceID().String(); got != tc.want {
+					t.Errorf("%s trace id = %q, want %q", kind, got, tc.want)
+				}
+				// A real worker shares the caller's trace id, so only the span
+				// id and the remote flag show that the parent changed.
+				fromWorker := tc.want == workerTrace
+				wantSpan := caller.SpanID().String()
+				if fromWorker {
+					wantSpan = workerSpan
+				}
+				if got := sc.SpanID().String(); got != wantSpan {
+					t.Errorf("%s span id = %q, want %q", kind, got, wantSpan)
+				}
+				if sc.IsRemote() != fromWorker {
+					t.Errorf("%s remote = %v, want %v", kind, sc.IsRemote(), fromWorker)
+				}
+			}
+		})
+	}
+}
+
+type recordingWaiter func(context.Context)
+
+func (w recordingWaiter) Wait(ctx context.Context) monty.Result {
+	w(ctx)
+	return monty.Return(monty.None())
+}
